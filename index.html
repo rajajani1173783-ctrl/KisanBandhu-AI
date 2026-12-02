@@ -120,7 +120,7 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 <p class="small">For better assessment, include one whole-plant photo, one close-up of symptoms and the underside of affected leaves. Do not spray solely on the basis of an unverified photo.</p>
 </section>
 \n<section class="panel" id="assistant"><h2>💬 <span data-i18n="assistant">Ask KisanBandhu</span></h2><p class="muted" data-i18n="prompt">Write your farming question. Example: Why are apple leaves turning yellow?</p>
-<textarea id="question" rows="3" data-i18n-placeholder="placeholder" placeholder="Type your farming question..."></textarea><div class="actions"><button onclick="ask()" data-i18n="send">Get guidance</button><button class="secondary" onclick="clearAnswer()" data-i18n="clear">Clear</button></div><div id="answer" aria-live="polite" data-i18n="answerDefault">Your farming guidance will appear here.</div><p class="small" data-i18n="disclaimer">Guidance is general and rule-based, not a diagnosis. Confirm pesticide and fertilizer use with your local agriculture/horticulture officer and product label.</p></section>
+<textarea id="question" rows="3" data-i18n-placeholder="placeholder" placeholder="Type your farming question..."></textarea><label for="aiEndpoint"><b>AI engine connection URL</b></label><input id="aiEndpoint" type="url" placeholder="https://your-worker.workers.dev/chat"><div class="actions"><button type="button" class="secondary" onclick="saveAIEndpoint()">Save AI connection</button></div><div class="actions"><button onclick="ask()" data-i18n="send">Get guidance</button><button class="secondary" onclick="clearAnswer()" data-i18n="clear">Clear</button></div><div id="answer" aria-live="polite" data-i18n="answerDefault">Your farming guidance will appear here.</div><p class="small" data-i18n="disclaimer">Guidance is general and rule-based, not a diagnosis. Confirm pesticide and fertilizer use with your local agriculture/horticulture officer and product label.</p></section>
 <section class="panel hidden" id="registration"><h2 data-i18n="regTitle">Farmer details</h2><form id="farmerForm"><label data-i18n="farmerName">Your name</label><input id="farmerName" required maxlength="80"><label data-i18n="village">Village / area</label><input id="village" maxlength="100"><label data-i18n="cropType">Main crop / orchard</label><input id="cropType" maxlength="100"><label data-i18n="area">Land area (kanal, optional)</label><input id="area" type="number" min="0" step="0.1"><div class="actions"><button type="submit" data-i18n="save">Save details</button><button type="button" class="secondary" onclick="hideRegistration()" data-i18n="close">Close</button></div></form><div id="saved" class="small" aria-live="polite"></div></section>
 </main><footer>© 2026 KisanBandhu AI · <span data-i18n="footer">Built to support farmers</span></footer>
 <script>
@@ -260,20 +260,38 @@ document.getElementById("plantPhoto").addEventListener("change",function(){
  const reader=new FileReader();reader.onload=()=>{img.src=reader.result;img.classList.remove("hidden");};reader.readAsDataURL(file);
 });
 \nfunction quick(topic){document.getElementById("question").value=topic==="apple"?"How should I care for my apple orchard?":topic==="disease"?"My crop has disease symptoms. What should I check?":topic==="water"?"How should I manage irrigation?":topic==="weather"?"What weather precautions should farmers take?":"How can I improve soil health?";document.getElementById("assistant").scrollIntoView({behavior:"smooth"});ask()}
-function ask(){const q=document.getElementById("question").value.trim();const out=document.getElementById("answer");if(!q){out.textContent=lang==="ur"?"براہ کرم اپنا سوال لکھیں۔":lang==="ks"?"مہربٲنی کٔرتھ سوال لیکھیو۔":"Please enter your farming question.";return}
-const s=q.toLowerCase();let key="";
-if(/apple|orchard|سیب|باغ|باغچ|پَتہٕ/.test(s))key="apple";
-else if(/water|irrigat|پانی|آبپاشی|پٲنۍ/.test(s))key="water";
-else if(/weather|rain|frost|hail|موسم|بارش|برف/.test(s))key="weather";
-else if(/soil|fertili|nutrient|زمین|کھاد|مٹی/.test(s))key="soil";
-else if(/disease|leaf|yellow|spot|pest|insect|بیماری|پتے|پیلا|کیڑا/.test(s))key="disease";
-if(key){out.textContent=advice[key];return}
-out.textContent="I can help with apple orchards, crop symptoms, irrigation, weather precautions and soil nutrition. Please add your crop name, location, plant age and a description of the symptoms for more useful guidance. For a confirmed diagnosis, consult your local agriculture/horticulture officer.";
+function getAIEndpoint(){try{return localStorage.getItem("kb_ai_endpoint")||""}catch(e){return ""}}
+function saveAIEndpoint(){
+ const field=document.getElementById("aiEndpoint");
+ const value=field.value.trim().replace(/\/$/,"");
+ if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s]*)?$/i.test(value)){
+  document.getElementById("answer").textContent="Enter the HTTPS address of your deployed secure AI Worker, ending in /chat.";
+  return;
+ }
+ try{localStorage.setItem("kb_ai_endpoint",value);document.getElementById("answer").textContent="AI server address saved on this device. You can now ask a farming question."}
+ catch(e){document.getElementById("answer").textContent="Could not save the AI server address on this device."}
+}
+async function ask(){
+ const q=document.getElementById("question").value.trim();
+ const out=document.getElementById("answer");
+ if(!q){out.textContent=lang==="ur"?"براہ کرم اپنا سوال لکھیں۔":lang==="ks"?"مہربٲنی کٔرتھ سوال لیکھیو۔":"Please enter your farming question.";return}
+ const endpoint=getAIEndpoint();
+ if(!endpoint){out.textContent="The AI engine is ready to connect, but its secure server is not deployed yet. Deploy the Cloudflare Worker from the GitHub repository, add your API key as the OPENAI_API_KEY secret, then paste its HTTPS /chat URL above and save.";return}
+ out.textContent=lang==="ur"?"آپ کے سوال کا جواب تیار ہو رہا ہے…":lang==="ks"?"تُہُند سوال جواب تیار گژھان چھُ…":"KisanBandhu AI is preparing your answer…";
+ const buttons=document.querySelectorAll('#assistant button');buttons.forEach(b=>b.disabled=true);
+ try{
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,language:lang})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||("AI server returned "+response.status));
+  out.textContent=data.reply||"The AI server returned an empty answer. Please try again.";
+ }catch(err){
+  out.textContent="Could not reach the AI engine: "+(err.message||"Network error")+". Check the Worker URL, deployment and internet connection.";
+ }finally{buttons.forEach(b=>b.disabled=false)}
 }
 function clearAnswer(){document.getElementById("question").value="";document.getElementById("answer").textContent=tr("answerDefault")}
 function showRegistration(){document.getElementById("registration").classList.remove("hidden");document.getElementById("registration").scrollIntoView({behavior:"smooth"})}
 function hideRegistration(){document.getElementById("registration").classList.add("hidden")}
 document.getElementById("farmerForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("farmerName").value.trim();if(!name){document.getElementById("saved").textContent=tr("needName");return}const data={name,village:document.getElementById("village").value.trim(),crop:document.getElementById("cropType").value.trim(),area:document.getElementById("area").value};try{localStorage.setItem("kb_farmer",JSON.stringify(data));document.getElementById("saved").textContent=tr("saved")}catch(err){document.getElementById("saved").textContent="Could not save on this device."}});
-renderCropLibrary();\ntry{const savedLang=localStorage.getItem("kb_lang")||"en";document.getElementById("language").value=savedLang;setLanguage(savedLang);const f=JSON.parse(localStorage.getItem("kb_farmer")||"null");if(f){document.getElementById("farmerName").value=f.name||"";document.getElementById("village").value=f.village||"";document.getElementById("cropType").value=f.crop||"";document.getElementById("area").value=f.area||""}}catch(e){setLanguage("en")}
+renderCropLibrary();\ntry{document.getElementById("aiEndpoint").value=getAIEndpoint();}catch(e){}\ntry{const savedLang=localStorage.getItem("kb_lang")||"en";document.getElementById("language").value=savedLang;setLanguage(savedLang);const f=JSON.parse(localStorage.getItem("kb_farmer")||"null");if(f){document.getElementById("farmerName").value=f.name||"";document.getElementById("village").value=f.village||"";document.getElementById("cropType").value=f.crop||"";document.getElementById("area").value=f.area||""}}catch(e){setLanguage("en")}
 </script>
 </body></html>
