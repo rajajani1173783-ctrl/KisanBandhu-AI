@@ -27,7 +27,7 @@ input,textarea{width:100%;padding:12px;border:1px solid #ccd9ce;border-radius:10
 footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 [dir=rtl] body{text-align:right}[dir=rtl] .card{text-align:center}[dir=rtl] .top{flex-direction:row-reverse}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style>
+.crop-card{overflow:hidden;text-align:center;padding:0 0 12px}.crop-thumb{display:block;width:100%;height:130px;object-fit:cover;background:#eef3e8}.crop-emoji{display:block;font-size:25px;margin:8px 0 2px}.crop-card h3,.crop-card p{margin-left:10px;margin-right:10px}.crop-detail-photo{position:relative;margin:0 0 14px}.crop-detail-photo img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px}.crop-detail-photo span{display:block;font-size:26px;margin-top:6px}</style>
 </head>
 <body>
 <header><div class="top"><div><div class="brand" data-i18n="title">🌱 KisanBandhu AI</div><div class="zs-logo" aria-label="ZS logo">ZS</div><p class="tag" data-i18n="tagline">Your smart farming companion</p></div>
@@ -256,17 +256,27 @@ const cropLibrary = [
 {name:"Chilli",type:"vegetable",season:"Warm-season crop; pungent and sweet types differ.",guide:"Raise healthy seedlings, transplant after cold risk and avoid waterlogging. Rotate crops and monitor thrips, mites, aphids, leaf curl and fruit rots. Use clean seed and local IPM advice."},
 {name:"Garlic chives / leafy greens",type:"vegetable",season:"Cool-season leafy group; local species and use vary.",guide:"Identify the crop correctly before applying any input. Use clean seed or planting material, fertile well-drained soil and steady moisture. Harvest cleanly and monitor leaf-feeding pests."}
 ];
+function cropEmoji(name,type){
+ const icons={Apple:"🍎",Pear:"🍐",Peach:"🍑",Plum:"🟣",Cherry:"🍒",Apricot:"🍑",Walnut:"🌰",Almond:"🌰",Grape:"🍇",Strawberry:"🍓",Pomegranate:"🍎",Citrus:"🍊",Mango:"🥭",Banana:"🍌",Papaya:"🍈",Guava:"🍐",Kiwi:"🥝",Potato:"🥔",Tomato:"🍅",Onion:"🧅",Garlic:"🧄",Cabbage:"🥬",Cauliflower:"🥦",Broccoli:"🥦",Peas:"🫛","French bean":"🫘",Carrot:"🥕",Radish:"🥕",Turnip:"🥬",Spinach:"🥬",Lettuce:"🥬",Cucumber:"🥒",Pumpkin:"🎃","Bottle gourd":"🥒","Bitter gourd":"🥒",Okra:"🌿",Brinjal:"🍆",Capsicum:"🫑",Chilli:"🌶️","Garlic chives / leafy greens":"🌱"};
+ return icons[name]||(type==="fruit"?"🍇":"🥬");
+}
+function cropImageUrl(x,width){
+ return "https://loremflickr.com/"+width+"/220/"+encodeURIComponent(x.name)+","+x.type;
+}
 function renderCropLibrary(){
  const q=(document.getElementById("cropSearch").value||"").toLowerCase().trim();
  const category=document.getElementById("cropCategory").value;
  const filtered=cropLibrary.filter(x=>(category==="all"||x.type===category)&&(x.name.toLowerCase().includes(q)||x.guide.toLowerCase().includes(q)||x.season.toLowerCase().includes(q)));
- document.getElementById("cropGrid").innerHTML=filtered.map((x,i)=>'<button class="card" onclick="showCropDetail('+cropLibrary.indexOf(x)+')"><span>'+(x.type==="fruit"?"🍎":"🥕")+'</span><h3>'+x.name+'</h3><p>'+(x.type==="fruit"?"Fruit":"Vegetable")+'</p></button>').join("")||'<p class="muted">No crops found. Try another search.</p>';
+ document.getElementById("cropGrid").innerHTML=filtered.map(x=>{
+  const idx=cropLibrary.indexOf(x),emoji=cropEmoji(x.name,x.type);
+  return '<button class="card crop-card" onclick="showCropDetail('+idx+')"><img class="crop-thumb" src="'+cropImageUrl(x,320)+'" alt="'+escapeHTML(x.name)+'" loading="lazy" onerror="this.style.display=\'none\'"><span class="crop-emoji">'+emoji+'</span><h3>'+escapeHTML(x.name)+'</h3><p>'+(x.type==="fruit"?"Fruit":"Vegetable")+'</p></button>';
+ }).join("")||'<p class="muted">No crops found. Try another search.</p>';
 }
 function showCropDetail(index){
  const x=cropLibrary[index];if(!x)return;
  const d=document.getElementById("cropDetail");d.classList.remove("hidden");
- const extra=cropDetailsFor(x);
- d.innerHTML="<h3>"+escapeHTML(x.name)+" — "+(x.type==="fruit"?"Fruit guide":"Vegetable guide")+"</h3><p><b>Season / growing context:</b> "+escapeHTML(x.season)+"</p><p><b>Practical cultivation:</b> "+escapeHTML(x.guide)+"</p><h4>Fertilizer & nutrition</h4><p>"+escapeHTML(extra.fert)+"</p><h4>Common diseases to watch</h4><p>"+escapeHTML(extra.disease)+"</p><h4>Common pests to monitor</h4><p>"+escapeHTML(extra.pest)+"</p><h4>Seasonal work plan</h4><p>"+escapeHTML(extra.calendar)+"</p><p class='small'>General guidance only. Confirm exact fertilizer doses, spacing, sowing dates and plant-protection actions with the current local package of practices and district advisory.</p>";
+ const extra=cropDetailsFor(x),emoji=cropEmoji(x.name,x.type);
+ d.innerHTML='<div class="crop-detail-photo"><img src="'+cropImageUrl(x,640)+'" alt="'+escapeHTML(x.name)+'" onerror="this.style.display=\'none\'"><span>'+emoji+'</span></div><h3>'+escapeHTML(x.name)+' — '+(x.type==="fruit"?"Fruit guide":"Vegetable guide")+'</h3><p><b>Season / growing context:</b> '+escapeHTML(x.season)+'</p><p><b>Practical cultivation:</b> '+escapeHTML(x.guide)+'</p><h4>Fertilizer & nutrition</h4><p>'+escapeHTML(extra.fert)+'</p><h4>Common diseases to watch</h4><p>'+escapeHTML(extra.disease)+'</p><h4>Common pests to monitor</h4><p>'+escapeHTML(extra.pest)+'</p><h4>Seasonal work plan</h4><p>'+escapeHTML(extra.calendar)+'</p><p class="small">General guidance only. Confirm exact fertilizer doses, spacing, sowing dates and plant-protection actions with the current local package of practices and district advisory.</p>';
  d.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
