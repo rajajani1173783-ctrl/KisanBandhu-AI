@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "KisanBandhu AI",
+  "short_name": "KisanBandhu",
+  "description": "Smart farming companion for farmers of Jammu and Kashmir",
+  "lang": "en",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f3f8f3",
+  "theme_color": "#176b4d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
