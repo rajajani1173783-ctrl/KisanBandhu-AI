@@ -1,163 +1,83 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KisanBandhu AI</title>
+<meta name="theme-color" content="#176b4d">
+<title>KisanBandhu AI | Smart Farming Assistant</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f8f3;color:#183629}
-header{background:#176b4d;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
-header h1{margin:0;font-size:25px}
-header p{margin:8px 0 0}
-main{padding:18px;max-width:650px;margin:auto}
-.welcome{background:white;padding:20px;border-radius:18px;margin:16px 0}
-h2{font-size:21px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:white;padding:17px 12px;border-radius:16px;text-align:center;box-shadow:0 2px 8px #0000000d}
-.card span{font-size:30px}
-.card h3{font-size:15px;margin:9px 0 4px}
-.card p{font-size:12px;color:#64766b;margin:0}
-button{background:#176b4d;color:white;border:0;border-radius:10px;padding:12px 16px;font-size:15px}
-.chat{background:white;padding:16px;border-radius:16px;margin-top:18px}
-input{width:100%;padding:13px;border:1px solid #ccd9ce;border-radius:10px;margin:8px 0}
-#answer{white-space:pre-wrap;line-height:1.5;font-size:14px}
+:root{--green:#176b4d;--dark:#123d2d;--pale:#edf7ef;--gold:#f0b84b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:#f3f8f3;color:#183629}
+header{background:linear-gradient(135deg,#176b4d,#0d4934);color:#fff;padding:18px 18px 28px;border-radius:0 0 24px 24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:900px;margin:auto}
+.brand{font-size:22px;font-weight:800}.tag{margin:5px 0 0;color:#e0f2e7;font-size:14px}
+select,input,textarea{font:inherit}select{padding:10px;border-radius:10px;border:1px solid #cbd9ce;background:#fff;color:#183629}
+main{padding:18px;max-width:900px;margin:auto}.welcome{background:#fff;padding:20px;border-radius:18px;margin:16px 0;box-shadow:0 3px 14px #173c2410}
+h2{font-size:20px;margin:0 0 10px}.muted{color:#63766a;font-size:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:white;padding:16px 14px;border-radius:16px;text-align:left;border:1px solid #e4eee5;box-shadow:0 2px 8px #00000009;cursor:pointer;color:inherit;width:100%}
+.card:focus,.card:hover{outline:2px solid #9ac7a8}.card span{font-size:27px}.card h3{font-size:15px;margin:8px 0 4px}.card p{font-size:12px;color:#64766b;margin:0}
+button{background:var(--green);color:white;border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:650;cursor:pointer}
+button.secondary{background:#e7f2e9;color:var(--dark)}button:focus,input:focus,textarea:focus,select:focus{outline:2px solid #83b996;outline-offset:2px}
+.panel{background:#fff;padding:18px;border-radius:16px;margin-top:16px;border:1px solid #e4eee5}
+input,textarea{width:100%;padding:12px;border:1px solid #ccd9ce;border-radius:10px;margin:7px 0 12px;background:#fff}
+#answer{white-space:pre-wrap;line-height:1.6;font-size:14px;background:#f0f7f1;padding:14px;border-radius:12px;margin-top:12px;min-height:42px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}.small{font-size:12px;color:#6b7c70}
 footer{text-align:center;color:#718075;font-size:12px;padding:25px}
-
-.language-box {
-  padding: 12px;
-  text-align: right;
-  background: white;
-}
-
-.language-box select {
-  padding: 12px;
-  border-radius: 8px;
-  font-size: 16px;
-}
-
-[dir="rtl"] {
-  direction: rtl;
-  text-align: right;
-}
+[dir=rtl] body,[dir=rtl] .card{text-align:right}[dir=rtl] .top{flex-direction:row-reverse}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header>
-<div class="language-box">
-  <label>Select Language / زبان منتخب کریں</label>
-  <select id="language" onchange="changeLanguage(this.value)">
-    <option value="en">English</option>
-    <option value="ur">اردو</option>
-    <option value="ks">کٲشُر</option>
-  </select>
-</div>
-  
-<h1 data-i18n="title">🌱 KisanBandhu AI</h1>
-<p data-i18n="welcome">Your Intelligent Farming Companion</p>
-</header>
+<header><div class="top"><div><div class="brand" data-i18n="title">🌱 KisanBandhu AI</div><p class="tag" data-i18n="tagline">Your smart farming companion</p></div>
+<label><span class="small" style="color:#fff" data-i18n="language">Language</span><br><select id="language" aria-label="Select language"><option value="en">English</option><option value="ur">اردو</option><option value="ks">کٲشُر</option></select></label></div></header>
 <main>
-<section class="welcome">
-<h2>Assalamu Alaikum, Farmer!</h2>
-<p>Welcome to your smart agriculture assistant. Get guidance for your crops, orchards and farming activities.</p>
-<button onclick="document.getElementById('question').focus()">Ask AI Assistant</button>
-</section>
-
-  <h2 data-i18n="features">Explore Services</h2>
+<section class="welcome"><h2 data-i18n="hello">Assalamu Alaikum, Farmer!</h2><p class="muted" data-i18n="intro">Practical guidance for crops, apple orchards, irrigation and common plant problems.</p><button onclick="document.getElementById('question').focus()" data-i18n="askNow">Ask the farming assistant</button></section>
+<h2 data-i18n="services">Explore services</h2>
 <div class="grid">
-<h3 data-i18n="orchard">Apple Orchard</h3>
-<div class="card"><span>🌿</span><h3>Crop Health</h3><p>Plant health guidance</p></div>
-<div class="card"><span>💧</span><h3>Irrigation</h3><p>Water management</p></div>
-<div class="card"><span>🌦️</span><h3>Weather</h3><p>Weather-based farming tips</p></div>
-<div class="card"><span>📷</span><h3>Disease Analysis</h3><p>Future image analysis feature</p></div>
-<div class="card"><span>📄</span><h3>PDF Assistant</h3><p>Ask questions about documents</p></div>
+<button class="card" onclick="quick('apple')"><span>🍎</span><h3 data-i18n="orchard">Apple orchard</h3><p data-i18n="orchardDesc">Seasonal orchard care</p></button>
+<button class="card" onclick="quick('disease')"><span>🌿</span><h3 data-i18n="crop">Crop health</h3><p data-i18n="cropDesc">Common symptoms and first steps</p></button>
+<button class="card" onclick="quick('water')"><span>💧</span><h3 data-i18n="irrigation">Irrigation</h3><p data-i18n="irrigationDesc">Water and soil moisture advice</p></button>
+<button class="card" onclick="quick('weather')"><span>🌦️</span><h3 data-i18n="weather">Weather planning</h3><p data-i18n="weatherDesc">Weather-aware farm precautions</p></button>
+<button class="card" onclick="showRegistration()"><span>🧑‍🌾</span><h3 data-i18n="register">Farmer registration</h3><p data-i18n="registerDesc">Save your farm details on this device</p></button>
+<button class="card" onclick="quick('soil')"><span>🧪</span><h3 data-i18n="soil">Soil and nutrition</h3><p data-i18n="soilDesc">Soil testing and nutrient basics</p></button>
 </div>
-
-<section class="chat">
-<h2>💬 Ask KisanBandhu</h2>
-<p>Try a farming question:</p>
-<input id="question" placeholder="Example: How do I care for apple trees?">
-<button onclick="ask()">Send Question</button>
-<p id="answer">Your demo response will appear here.</p>
-</section>
-</main>
-<footer>© 2026 KisanBandhu AI · Built for Farmers</footer>
+<section class="panel" id="assistant"><h2>💬 <span data-i18n="assistant">Ask KisanBandhu</span></h2><p class="muted" data-i18n="prompt">Write your farming question. Example: Why are apple leaves turning yellow?</p>
+<textarea id="question" rows="3" data-i18n-placeholder="placeholder" placeholder="Type your farming question..."></textarea><div class="actions"><button onclick="ask()" data-i18n="send">Get guidance</button><button class="secondary" onclick="clearAnswer()" data-i18n="clear">Clear</button></div><div id="answer" aria-live="polite" data-i18n="answerDefault">Your farming guidance will appear here.</div><p class="small" data-i18n="disclaimer">Guidance is general and rule-based, not a diagnosis. Confirm pesticide and fertilizer use with your local agriculture/horticulture officer and product label.</p></section>
+<section class="panel hidden" id="registration"><h2 data-i18n="regTitle">Farmer details</h2><form id="farmerForm"><label data-i18n="farmerName">Your name</label><input id="farmerName" required maxlength="80"><label data-i18n="village">Village / area</label><input id="village" maxlength="100"><label data-i18n="cropType">Main crop / orchard</label><input id="cropType" maxlength="100"><label data-i18n="area">Land area (kanal, optional)</label><input id="area" type="number" min="0" step="0.1"><div class="actions"><button type="submit" data-i18n="save">Save details</button><button type="button" class="secondary" onclick="hideRegistration()" data-i18n="close">Close</button></div></form><div id="saved" class="small" aria-live="polite"></div></section>
+</main><footer>© 2026 KisanBandhu AI · <span data-i18n="footer">Built to support farmers</span></footer>
 <script>
-function ask(){
-const q=document.getElementById('question').value.trim();
-const a=document.getElementById('answer');
-if(!q){a.textContent='Please enter your farming question.';return;}
-a.textContent='Thank you for your question: "'+q+'"\n\nThis is the first demo version. We will connect the real AI farming assistant in a later development step.';
-}
-</script>
-
-<script>
-const translations = {
-  en: {
-    title: "KisanBandhu AI",
-    welcome: "Your Smart Farming Assistant",
-    features: "Our Services",
-    farming: "AI Farming Assistant",
-    orchard: "Apple Orchard Management",
-    disease: "Crop Disease Analysis",
-    weather: "Weather and Irrigation Guidance",
-    registration: "Farmer Registration",
-    assistant: "PDF and Image Assistant"
-  },
-
-  ur: {
-    title: "کسان بندھو اے آئی",
-    welcome: "آپ کا اسمارٹ زرعی معاون",
-    features: "ہماری خدمات",
-    farming: "مصنوعی ذہانت کا زرعی معاون",
-    orchard: "سیب کے باغات کا انتظام",
-    disease: "فصلوں کی بیماریوں کا تجزیہ",
-    weather: "موسم اور آبپاشی کی رہنمائی",
-    registration: "کسانوں کی رجسٹریشن",
-    assistant: "پی ڈی ایف اور تصویر کا معاون"
-  },
-
-  ks: {
-    title: "کسان بندھو اے آئی",
-    welcome: "تُہُند سمارٹ زٲرعی مددگار",
-    features: "اَسَن خِدمت",
-    farming: "اے آئی زٲرعی مددگار",
-    orchard: "سیب باغچَن ہُند انتظام",
-    disease: "فصلن ہُند بیماری تجزیہ",
-    weather: "موسم تہٕ آبپاشی ہُند مشورہ",
-    registration: "کسان رجسٹریشن",
-    assistant: "پی ڈی ایف تہٕ تصویر مددگار"
-  }
+const T={
+en:{tagline:"Your smart farming companion",language:"Language",hello:"Assalamu Alaikum, Farmer!",intro:"Practical guidance for crops, apple orchards, irrigation and common plant problems.",askNow:"Ask the farming assistant",services:"Explore services",orchard:"Apple orchard",orchardDesc:"Seasonal orchard care",crop:"Crop health",cropDesc:"Common symptoms and first steps",irrigation:"Irrigation",irrigationDesc:"Water and soil moisture advice",weather:"Weather planning",weatherDesc:"Weather-aware farm precautions",register:"Farmer registration",registerDesc:"Save your farm details on this device",soil:"Soil and nutrition",soilDesc:"Soil testing and nutrient basics",assistant:"Ask KisanBandhu",prompt:"Write your farming question. Example: Why are apple leaves turning yellow?",placeholder:"Type your farming question...",send:"Get guidance",clear:"Clear",answerDefault:"Your farming guidance will appear here.",disclaimer:"Guidance is general and rule-based, not a diagnosis. Confirm pesticide and fertilizer use with your local agriculture/horticulture officer and product label.",regTitle:"Farmer details",farmerName:"Your name",village:"Village / area",cropType:"Main crop / orchard",area:"Land area (kanal, optional)",save:"Save details",close:"Close",saved:"Farmer details saved on this device.",needName:"Please enter your name.",footer:"Built to support farmers"},
+ur:{tagline:"آپ کا ذہین زرعی ساتھی",language:"زبان",hello:"السلام علیکم کسان بھائی!",intro:"فصلوں، سیب کے باغات، آبپاشی اور پودوں کے عام مسائل کے لیے عملی رہنمائی۔",askNow:"زرعی معاون سے پوچھیں",services:"ہماری خدمات",orchard:"سیب کا باغ",orchardDesc:"موسم کے مطابق باغ کی دیکھ بھال",crop:"فصل کی صحت",cropDesc:"عام علامات اور ابتدائی اقدامات",irrigation:"آبپاشی",irrigationDesc:"پانی اور مٹی کی نمی سے متعلق مشورہ",weather:"موسم کی منصوبہ بندی",weatherDesc:"موسم کے مطابق احتیاطی تدابیر",register:"کسان کا اندراج",registerDesc:"اپنے کھیت کی معلومات اس ڈیوائس میں محفوظ کریں",soil:"مٹی اور غذائیت",soilDesc:"مٹی کی جانچ اور غذائی اجزاء",assistant:"کسان بندھو سے پوچھیں",prompt:"اپنا زرعی سوال لکھیں۔ مثال: سیب کے پتے پیلے کیوں ہو رہے ہیں؟",placeholder:"اپنا سوال یہاں لکھیں...",send:"رہنمائی حاصل کریں",clear:"صاف کریں",answerDefault:"آپ کی زرعی رہنمائی یہاں ظاہر ہوگی۔",disclaimer:"یہ عمومی معلومات ہیں، حتمی تشخیص نہیں۔ دوا یا کھاد استعمال کرنے سے پہلے مقامی زرعی/باغبانی افسر اور پروڈکٹ لیبل سے تصدیق کریں۔",regTitle:"کسان کی معلومات",farmerName:"آپ کا نام",village:"گاؤں / علاقہ",cropType:"اہم فصل / باغ",area:"زمین (کنال، اختیاری)",save:"محفوظ کریں",close:"بند کریں",saved:"کسان کی معلومات اس ڈیوائس میں محفوظ ہوگئیں۔",needName:"براہ کرم اپنا نام درج کریں۔",footer:"کسانوں کی مدد کے لیے تیار کیا گیا"},
+ks:{tagline:"تُہُند سمارٹ زٲرعی ساتھی",language:"زبان",hello:"السلام علیکم کسان!",intro:"فصلن، سیب باغن، آبپاشی تہٕ عام پودن مسئلن باپت عملی مشورہ۔",askNow:"زٲرعی مددگارس پرژھیو",services:"خدمات",orchard:"سیب باغ",orchardDesc:"موسم مُطابق باغچُک خیال",crop:"فصل صحت",cropDesc:"عام علامت تہٕ پہل قدم",irrigation:"آبپاشی",irrigationDesc:"پٲنۍ تہٕ زمین نمی مشورہ",weather:"موسم منصوبہ",weatherDesc:"موسم مُطابق احتیاط",register:"کسان رجسٹریشن",registerDesc:"پنٛنہِ کھیت تفصیل یتھ ڈیوائسس منز محفوظ کریو",soil:"زمین تہٕ غذا",soilDesc:"زمین ٹیسٹ تہٕ غذائی اجزا",assistant:"کسان بندھو پرژھیو",prompt:"پنُن زٲرعی سوال لیکھیو۔ مثال: سیب پَتہٕ پیٖلے کیازِ گژھن؟",placeholder:"پرژھ ییتھ لیکھیو...",send:"مشورہ حٲصل کریو",clear:"صاف کریو",answerDefault:"تُہُند زٲرعی مشورہ ییتہٕ وچھنہٕ۔",disclaimer:"یہ عام معلومات چھِ، حتمی تشخیص نہ۔ دوا یا کھاد استعمال کرنہٕ برونہہ مقامی زٲرعی افسر تہٕ پروڈکٹ لیبل تصدیق کریو۔",regTitle:"کسان تفصیل",farmerName:"تُہُند ناو",village:"گام / علاقہ",cropType:"اہم فصل / باغ",area:"زمین (کنال، اختیاری)",save:"محفوظ کریو",close:"بند کریو",saved:"کسان تفصیل یتھ ڈیوائسس منز محفوظ۔",needName:"مہربٲنی کٔرتھ پنُن ناو لیکھیو۔",footer:"کسانن مدد باپت تیار"}
 };
-
-function changeLanguage(lang) {
-  const selected = translations[lang];
-  if (!selected) return;
-
-  document.documentElement.lang = lang;
-  document.documentElement.dir =
-    lang === "en" ? "ltr" : "rtl";
-
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.getAttribute("data-i18n");
-    if (selected[key]) {
-      el.textContent = selected[key];
-    }
-  });
-
-  localStorage.setItem("kisanLanguage", lang);
+let lang="en";
+function tr(k){return (T[lang]&&T[lang][k])||T.en[k]||k}
+function setLanguage(v){lang=v;document.documentElement.lang=v;document.documentElement.dir=v==="en"?"ltr":"rtl";document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=tr(el.dataset.i18n));document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=tr(el.dataset.i18nPlaceholder));try{localStorage.setItem("kb_lang",v)}catch(e){}}
+document.getElementById("language").addEventListener("change",e=>setLanguage(e.target.value));
+const advice={
+apple:"Apple orchard basics (Kashmir):\n• Keep the tree basin free of weeds and avoid injuring roots during hoeing.\n• Maintain even soil moisture; avoid waterlogging and prolonged dryness.\n• Prune only in the appropriate dormant-season window using clean, sharp tools.\n• Monitor regularly for scab, powdery mildew, mites and borer symptoms.\n• Do not apply a pesticide or fertilizer dose without checking the current local advisory and product label.",
+disease:"For a plant health problem:\n• Check whether symptoms affect old leaves, new leaves, one branch or the whole plant.\n• Look under leaves for insects, webbing, eggs or fungal growth.\n• Note recent rain, irrigation, spray and fertilizer history.\n• Remove severely affected fallen plant material where appropriate; clean tools.\n• Share clear photos of the whole plant and close-up symptoms with your local horticulture officer before spraying.",
+water:"Irrigation guidance:\n• Check soil moisture below the surface before watering; the surface alone can be misleading.\n• Prefer slow, even watering around the active root zone rather than frequent shallow splashing.\n• Improve drainage where water stands; waterlogging can damage roots.\n• Adjust watering to soil type, tree age, rainfall and growth stage.\n• Mulch can help conserve moisture, but keep it away from the trunk.",
+weather:"Weather precautions:\n• Check an official local forecast before irrigation, spraying or field work.\n• Avoid spraying in strong wind, during rain, or outside label temperature limits.\n• Before frost or hail risk, follow local horticulture department advisories.\n• Ensure orchard drains are clear ahead of heavy rain.\n• This app does not currently fetch live weather data.",
+soil:"Soil and nutrition:\n• Get a soil test before deciding fertilizer type or dose.\n• Base nutrient application on soil test, tree age, crop load and local recommendations.\n• Apply organic matter only when well decomposed and suitable for the crop.\n• Avoid excess nitrogen; it can promote soft growth and increase some disease risks.\n• Keep fertilizer away from direct trunk contact and follow official guidance."
+};
+function quick(topic){document.getElementById("question").value=topic==="apple"?"How should I care for my apple orchard?":topic==="disease"?"My crop has disease symptoms. What should I check?":topic==="water"?"How should I manage irrigation?":topic==="weather"?"What weather precautions should farmers take?":"How can I improve soil health?";document.getElementById("assistant").scrollIntoView({behavior:"smooth"});ask()}
+function ask(){const q=document.getElementById("question").value.trim();const out=document.getElementById("answer");if(!q){out.textContent=lang==="ur"?"براہ کرم اپنا سوال لکھیں۔":lang==="ks"?"مہربٲنی کٔرتھ سوال لیکھیو۔":"Please enter your farming question.";return}
+const s=q.toLowerCase();let key="";
+if(/apple|orchard|سیب|باغ|باغچ|پَتہٕ/.test(s))key="apple";
+else if(/water|irrigat|پانی|آبپاشی|پٲنۍ/.test(s))key="water";
+else if(/weather|rain|frost|hail|موسم|بارش|برف/.test(s))key="weather";
+else if(/soil|fertili|nutrient|زمین|کھاد|مٹی/.test(s))key="soil";
+else if(/disease|leaf|yellow|spot|pest|insect|بیماری|پتے|پیلا|کیڑا/.test(s))key="disease";
+if(key){out.textContent=advice[key];return}
+out.textContent="I can help with apple orchards, crop symptoms, irrigation, weather precautions and soil nutrition. Please add your crop name, location, plant age and a description of the symptoms for more useful guidance. For a confirmed diagnosis, consult your local agriculture/horticulture officer.";
 }
-
-document.addEventListener("DOMContentLoaded", () => {
-  const saved = localStorage.getItem("kisanLanguage") || "en";
-  const selector = document.getElementById("language");
-
-  if (selector) {
-    selector.value = saved;
-    changeLanguage(saved);
-  }
-});
+function clearAnswer(){document.getElementById("question").value="";document.getElementById("answer").textContent=tr("answerDefault")}
+function showRegistration(){document.getElementById("registration").classList.remove("hidden");document.getElementById("registration").scrollIntoView({behavior:"smooth"})}
+function hideRegistration(){document.getElementById("registration").classList.add("hidden")}
+document.getElementById("farmerForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("farmerName").value.trim();if(!name){document.getElementById("saved").textContent=tr("needName");return}const data={name,village:document.getElementById("village").value.trim(),crop:document.getElementById("cropType").value.trim(),area:document.getElementById("area").value};try{localStorage.setItem("kb_farmer",JSON.stringify(data));document.getElementById("saved").textContent=tr("saved")}catch(err){document.getElementById("saved").textContent="Could not save on this device."}});
+try{const savedLang=localStorage.getItem("kb_lang")||"en";document.getElementById("language").value=savedLang;setLanguage(savedLang);const f=JSON.parse(localStorage.getItem("kb_farmer")||"null");if(f){document.getElementById("farmerName").value=f.name||"";document.getElementById("village").value=f.village||"";document.getElementById("cropType").value=f.crop||"";document.getElementById("area").value=f.area||""}}catch(e){setLanguage("en")}
 </script>
-</body>
-</html>
+</body></html>
