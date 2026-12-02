@@ -273,43 +273,47 @@ function saveAIEndpoint(){
  try{localStorage.setItem("kb_ai_endpoint",value);document.getElementById("answer").textContent="AI server address saved on this device. You can now ask a farming question."}
  catch(e){document.getElementById("answer").textContent="Could not save the AI server address on this device."}
 }
+function offlineAnswer(q){
+ const ql=q.toLowerCase();
+ const cropAliases={
+  apple:["apple","apples","سیب","تُفاح"],pear:["pear","pears"],peach:["peach"],plum:["plum"],cherry:["cherry"],apricot:["apricot"],almond:["almond"],walnut:["walnut"],grape:["grape","grapes"],strawberry:["strawberry"],raspberry:["raspberry"],blueberry:["blueberry"],potato:["potato","potatoes"],tomato:["tomato","tomatoes"],onion:["onion"],garlic:["garlic"],cabbage:["cabbage"],cauliflower:["cauliflower"],broccoli:["broccoli"],peas:["peas","pea crop"],bean:["bean","beans"],carrot:["carrot"],radish:["radish"],turnip:["turnip"],spinach:["spinach"],lettuce:["lettuce"],cucumber:["cucumber"],pumpkin:["pumpkin"],okra:["okra"],brinjal:["brinjal","eggplant"],capsicum:["capsicum","bell pepper"],chilli:["chilli","chili"]
+ };
+ const crop=cropLibrary.find(x=>(cropAliases[x.name.toLowerCase()]||[x.name.toLowerCase()]).some(a=>ql.includes(a)));
+ if(crop){
+  const extra=cropDetailsFor(crop);
+  return crop.name+" — "+(crop.type==="fruit"?"Fruit":"Vegetable")+" guide\n\nSeason: "+crop.season+"\n\nCultivation: "+crop.guide+"\n\nFertilizer & nutrition: "+extra.fert+"\n\nDiseases: "+extra.disease+"\n\nPests: "+extra.pest+"\n\nSeasonal plan: "+extra.calendar+"\n\nFor exact doses and treatments, confirm the current SKUAST-K / district advisory.";
+ }
+ const topics=[
+  {keys:["prun","season","winter","dormant","spring","what to do now"],id:"season"},
+  {keys:["new orchard","planting","pit","spacing","layout","establish orchard"],id:"establish"},
+  {keys:["hdp","high density","rootstock","trellis"],id:"hdp"},
+  {keys:["fertiliz","nutrition","soil","manure","nitrogen","yellow leaf","yellow leaves","leaves turning yellow"],id:"nutrition"},
+  {keys:["disease","scab","mildew","rot","pest","insect","spots","blight","fungus"],id:"diseases"},
+  {keys:["spray","pesticide","chemical","spraying"],id:"sprays"},
+  {keys:["water","irrigat","drip","tank","drought","water scarcity"],id:"waterwise"},
+  {keys:["harvest","storage","picking","maturity"],id:"harvest"}
+ ];
+ const match=topics.find(t=>t.keys.some(k=>ql.includes(k)));
+ if(match){const item=knowledgeData[match.id];return item.title+"\n\n"+item.body+"\n\nFor farm-specific decisions, confirm with your local Horticulture Officer / KVK / SKUAST-K.";}
+ if(/hello|salam|assalam|hi\b/.test(ql)) return "Wa Alaikum Assalam! Welcome to KisanBandhu AI. Ask me about apple, pear, cherry, vegetables, orchard pruning, HDP, fertilizer planning, plant diseases, irrigation or harvesting.";
+ return "I can provide offline farming guidance from the built-in Kashmir crop library. Try a specific question such as:\n• How should I care for my apple orchard?\n• What should I do about apple scab?\n• How do I plan irrigation?\n• How can I establish a new orchard?\n• How should I manage fertilizer and soil health?\n\nFor exact pesticide doses, fertilizer quantities and current subsidy rates, verify the latest local department / SKUAST-K advisory.";
+}
 async function ask(){
  const q=document.getElementById("question").value.trim();
  const out=document.getElementById("answer");
  if(!q){out.textContent=lang==="ur"?"براہ کرم اپنا سوال لکھیں۔":lang==="ks"?"مہربٲنی کٔرتھ سوال لیکھیو۔":"Please enter your farming question.";return}
  const endpoint=getAIEndpoint();
- if(!endpoint){
-  const ql=q.toLowerCase();
-  const crop=cropLibrary.find(x=>ql.includes(x.name.toLowerCase()));
-  if(crop){
-   const extra=cropDetailsFor(crop);
-   out.textContent=crop.name+" — "+crop.type+" guide\\n\\nSeason: "+crop.season+"\\n\\nCultivation: "+crop.guide+"\\n\\nFertilizer: "+extra.fert+"\\n\\nDiseases: "+extra.disease+"\\n\\nPests: "+extra.pest+"\\n\\nSeasonal plan: "+extra.calendar+"\\n\\nFor exact doses and treatments, confirm the current SKUAST-K / district advisory.";
-   return;
-  }
-  const topicMap=[
-   {keys:["prun","season","winter","dormant","spring"],id:"season"},
-   {keys:["new orchard","planting","pit","spacing","layout"],id:"establish"},
-   {keys:["hdp","high density","rootstock","trellis"],id:"hdp"},
-   {keys:["fertiliz","nutrition","soil","manure","nitrogen"],id:"nutrition"},
-   {keys:["disease","scab","mildew","rot","pest","insect","yellow leaf"],id:"diseases"},
-   {keys:["spray","pesticide","chemical"],id:"sprays"},
-   {keys:["water","irrigat","drip","tank","drought"],id:"waterwise"},
-   {keys:["harvest","storage","picking","maturity"],id:"harvest"}
-  ];
-  const match=topicMap.find(t=>t.keys.some(k=>ql.includes(k)));
-  if(match){const item=knowledgeData[match.id];out.textContent=item.title+"\\n\\n"+item.body+"\\n\\nFor farm-specific decisions, confirm with your local Horticulture Officer / KVK / SKUAST-K.";return;}
-  out.textContent="KisanBandhu's offline guide is available now. Try asking about apple, pear, cherry, potato, tomato, pruning, new orchard, HDP, fertilizer, scab, spray safety, irrigation or harvesting.\\n\\nThe live AI answering service still needs a deployed secure server and an API key; it is not connected yet.";
-  return;
- }
- out.textContent=lang==="ur"?"آپ کے سوال کا جواب تیار ہو رہا ہے…":lang==="ks"?"تُہُند سوال جواب تیار گژھان چھُ…":"KisanBandhu AI is preparing your answer…";
+ if(!endpoint){out.textContent=offlineAnswer(q);return;}
+ out.textContent=lang==="ur"?"آپ کے سوال کا جواب تیار ہو رہا ہے…":lang==="ks"?"تُہُند سوال جواب تیار گژھان چھُ…":"Trying the live AI engine…";
  const buttons=document.querySelectorAll('#assistant button');buttons.forEach(b=>b.disabled=true);
  try{
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,language:lang})});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("AI server returned "+response.status));
-  out.textContent=data.reply||"The AI server returned an empty answer. Please try again.";
+  if(!data.reply)throw new Error("The AI server returned an empty answer.");
+  out.textContent=data.reply;
  }catch(err){
-  out.textContent="Could not reach the AI engine: "+(err.message||"Network error")+". Check the Worker URL, deployment and internet connection.";
+  out.textContent="Live AI is not reachable right now. Here is the offline guidance instead:\n\n"+offlineAnswer(q);
  }finally{buttons.forEach(b=>b.disabled=false)}
 }
 function clearAnswer(){document.getElementById("question").value="";document.getElementById("answer").textContent=tr("answerDefault")}
