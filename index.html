@@ -24,12 +24,38 @@ button{background:#176b4d;color:white;border:0;border-radius:10px;padding:12px 1
 input{width:100%;padding:13px;border:1px solid #ccd9ce;border-radius:10px;margin:8px 0}
 #answer{white-space:pre-wrap;line-height:1.5;font-size:14px}
 footer{text-align:center;color:#718075;font-size:12px;padding:25px}
+
+.language-box {
+  padding: 12px;
+  text-align: right;
+  background: white;
+}
+
+.language-box select {
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
 </style>
 </head>
 <body>
 <header>
-<h1>🌱 KisanBandhu AI</h1>
-<p>Your Intelligent Farming Companion</p>
+<div class="language-box">
+  <label>Select Language / زبان منتخب کریں</label>
+  <select id="language" onchange="changeLanguage(this.value)">
+    <option value="en">English</option>
+    <option value="ur">اردو</option>
+    <option value="ks">کٲشُر</option>
+  </select>
+</div>
+  
+<h1 data-i18n="title">🌱 KisanBandhu AI</h1>
+<p data-i18n="welcome">Your Intelligent Farming Companion</p>
 </header>
 <main>
 <section class="welcome">
@@ -38,9 +64,9 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 <button onclick="document.getElementById('question').focus()">Ask AI Assistant</button>
 </section>
 
-<h2>Explore Services</h2>
+  <h2 data-i18n="features">Explore Services</h2>
 <div class="grid">
-<div class="card"><span>🍎</span><h3>Apple Orchards</h3><p>Orchard care and management</p></div>
+<h3 data-i18n="orchard">Apple Orchard</h3>
 <div class="card"><span>🌿</span><h3>Crop Health</h3><p>Plant health guidance</p></div>
 <div class="card"><span>💧</span><h3>Irrigation</h3><p>Water management</p></div>
 <div class="card"><span>🌦️</span><h3>Weather</h3><p>Weather-based farming tips</p></div>
@@ -64,6 +90,74 @@ const a=document.getElementById('answer');
 if(!q){a.textContent='Please enter your farming question.';return;}
 a.textContent='Thank you for your question: "'+q+'"\n\nThis is the first demo version. We will connect the real AI farming assistant in a later development step.';
 }
+</script>
+
+<script>
+const translations = {
+  en: {
+    title: "KisanBandhu AI",
+    welcome: "Your Smart Farming Assistant",
+    features: "Our Services",
+    farming: "AI Farming Assistant",
+    orchard: "Apple Orchard Management",
+    disease: "Crop Disease Analysis",
+    weather: "Weather and Irrigation Guidance",
+    registration: "Farmer Registration",
+    assistant: "PDF and Image Assistant"
+  },
+
+  ur: {
+    title: "کسان بندھو اے آئی",
+    welcome: "آپ کا اسمارٹ زرعی معاون",
+    features: "ہماری خدمات",
+    farming: "مصنوعی ذہانت کا زرعی معاون",
+    orchard: "سیب کے باغات کا انتظام",
+    disease: "فصلوں کی بیماریوں کا تجزیہ",
+    weather: "موسم اور آبپاشی کی رہنمائی",
+    registration: "کسانوں کی رجسٹریشن",
+    assistant: "پی ڈی ایف اور تصویر کا معاون"
+  },
+
+  ks: {
+    title: "کسان بندھو اے آئی",
+    welcome: "تُہُند سمارٹ زٲرعی مددگار",
+    features: "اَسَن خِدمت",
+    farming: "اے آئی زٲرعی مددگار",
+    orchard: "سیب باغچَن ہُند انتظام",
+    disease: "فصلن ہُند بیماری تجزیہ",
+    weather: "موسم تہٕ آبپاشی ہُند مشورہ",
+    registration: "کسان رجسٹریشن",
+    assistant: "پی ڈی ایف تہٕ تصویر مددگار"
+  }
+};
+
+function changeLanguage(lang) {
+  const selected = translations[lang];
+  if (!selected) return;
+
+  document.documentElement.lang = lang;
+  document.documentElement.dir =
+    lang === "en" ? "ltr" : "rtl";
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (selected[key]) {
+      el.textContent = selected[key];
+    }
+  });
+
+  localStorage.setItem("kisanLanguage", lang);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const saved = localStorage.getItem("kisanLanguage") || "en";
+  const selector = document.getElementById("language");
+
+  if (selector) {
+    selector.value = saved;
+    changeLanguage(saved);
+  }
+});
 </script>
 </body>
 </html>
