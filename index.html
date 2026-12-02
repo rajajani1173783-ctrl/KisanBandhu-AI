@@ -93,6 +93,22 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 <div id="cropDetail" class="panel hidden" aria-live="polite"></div>
 </section>
 
+<section class="panel" id="uhdGuide">
+<h2 id="uhdTitle">🌳 Ultra High-Density (UHD) & Departmental HDP Norms</h2>
+<p class="muted" id="uhdIntro"></p>
+<div id="uhdGuideContent" aria-live="polite"></div>
+<div class="spray-warning" id="uhdWarning"></div>
+<h3 id="uhdCalculatorTitle">Plant population calculator (illustrative only)</h3>
+<p id="uhdCalculatorIntro"></p>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+<label id="uhdRowLabel">Row spacing (m)<input id="uhdRow" type="number" min="0.5" step="0.1" value="3.0" oninput="calculateUhdPopulation()"></label>
+<label id="uhdPlantLabel">Plant spacing (m)<input id="uhdPlant" type="number" min="0.3" step="0.1" value="1.0" oninput="calculateUhdPopulation()"></label>
+</div>
+<p id="uhdPopulation" class="spray-record" aria-live="polite"></p>
+<p class="small" id="uhdCalculatorNote"></p>
+<p class="small" id="uhdSources"></p>
+</section>
+
 <section class="panel" id="sprayGuide">
 <h2>🧴 SKUAST Spray Schedule & Pest/Disease Guide</h2>
 <p class="muted">Search crop, disease or insect. The guide separates documented university advice from items whose current dose still needs verification.</p>
@@ -200,6 +216,7 @@ function setLanguage(v){
  if(status)status.textContent=v==="ur"?"زبان: اردو":v==="ks"?"زبان: کٲشُر":"Language: English";
  const selector=document.getElementById("language");
  if(selector&&selector.value!==v)selector.value=v;
+ if(typeof renderUhdGuide==="function")renderUhdGuide();
  try{localStorage.setItem("kb_lang",v)}catch(e){}
 }
 window.setLanguage=setLanguage;
@@ -333,6 +350,64 @@ function cropDetailsFor(x){
  if(x.type==="vegetable")return cropExtra.vegetable;
  return cropExtra.default;
 }
+
+const UHD_TEXT={
+en:{
+ intro:"Kashmir-specific reference for orchard planning. Important: the J&K Government order located is a Revised Modified High-Density Plantation (HDP) scheme; it does not publish a separate universal Ultra High-Density (UHD) spacing standard. Do not treat HDP figures as an automatic UHD design.",
+ title:"Departmental HDP reference — Government Order No. 125-JK (APD) of 2022, dated 27 December 2022",
+ area:"Scheme area eligibility in the order: minimum 1 kanal and maximum 40 kanals. The order covers 12 fruit crops, including apple, pear, cherry, olive, kiwi, mango, litchi, citrus, guava, dragon fruit, almond and walnut. Scheme period stated: 2022–23 to 2026–27; confirm current district targets, budget and continuation with the Chief Horticulture Officer before applying.",
+ apple:"Apple entry in the order: M.9 rootstock; 3,333 plants per hectare in the scheme budget; two-year-old plants, 5 or more feathers, height 4 feet or above. Listed cultivars include Super Chief Sandidge, Red Chief Campspur, Red Velox, Oregon Spur, Silver Spur, Starkrimson, Gala selections, Fuji selections, Granny Smith and Golden Delicious selections. Confirm the currently approved cultivar/rootstock and supplier list with the department.",
+ subsidy:"The order's revised modified HDP table shows an overall 50% subsidy on the worked-out project cost for the listed crop packages. For apple, the table shows ₹39.38 lakh/ha total worked cost, ₹19.69 lakh/ha subsidy and ₹19.69 lakh/ha farmer share. These are order-table figures, not a promise of current sanction; actual assistance depends on approved DPR, eligibility, targets, inspection and available funds.",
+ components:"The apple budget includes planting material, trellis, micro-irrigation, anti-hail net, land development/fencing, pit digging, vermicompost, plant-protection chemicals and implements. The order requires a DPR prepared with the concerned Chief Horticulture Officer and joint inspections; the order describes a first inspection after installation/planting and a survival rate above 90% for the first assistance recommendation.",
+ distinguish:"What to call UHD: a higher-density system must be designed for the selected cultivar, rootstock, soil depth, slope, irrigation, trellis and training system. The departmental order above specifies an HDP package (M.9 and 3,333 plants/ha for apple), but does not establish a separate universal UHD spacing or plant-count norm. The department-approved DPR and current technical direction take priority.",
+ warning:"Before purchasing plants or installing trellis, obtain written confirmation of the exact spacing, rootstock, cultivar, plant grade, trellis/drip/anti-hail specifications, approved service provider, subsidy amount and current scheme status from the CHO/HDO. Never assume that a private vendor's 'UHD' design is department-approved.",
+ calcTitle:"Plant population calculator (illustrative only)",calcIntro:"Enter row and within-row spacing to calculate theoretical plants per hectare (10,000 ÷ row spacing ÷ plant spacing). This is a geometry calculator—not a departmental recommendation.",row:"Row spacing (m)",plant:"Plant spacing (m)",pop:"Estimated theoretical population",note:"Use the spacing only after it is approved in your site-specific DPR. Actual plant count changes with headlands, paths, slope, pollinizers and usable planted area.",sources:"Primary references: J&K Government Order No. 125-JK (APD) of 2022, Annexure A; SKUAST-J Package of Practices for High-Density Apple Cultivation; SKUAST-K Integrated Apple Orchard Management Guide 2026."
+},
+ur:{
+ intro:"کشمیر میں باغ لگانے کے لیے محکمانہ معلومات۔ اہم وضاحت: دستیاب جموں و کشمیر حکومتی حکم نامہ ترمیم شدہ ہائی ڈینسٹی پلانٹیشن (HDP) اسکیم سے متعلق ہے؛ اس میں الٹرا ہائی ڈینسٹی (UHD) کے لیے کوئی الگ عمومی فاصلہ مقرر نہیں کیا گیا۔ HDP کے اعداد کو خود بخود UHD کا ڈیزائن نہ سمجھیں۔",
+ title:"محکمانہ HDP حوالہ — حکومتی حکم نمبر 125-JK (APD) مجریہ 27 دسمبر 2022",
+ area:"حکم نامے کے مطابق کم از کم رقبہ 1 کنال اور زیادہ سے زیادہ 40 کنال ہے۔ اس میں 12 پھل شامل ہیں: سیب، ناشپاتی، چیری، زیتون، کیوی، آم، لیچی، ترشاوہ پھل، امرود، ڈریگن فروٹ، بادام اور اخروٹ۔ اسکیم کی مدت 2022-23 سے 2026-27 درج ہے؛ درخواست سے پہلے CHO سے موجودہ ضلع وار ہدف، بجٹ اور اسکیم کے جاری رہنے کی تصدیق کریں۔",
+ apple:"حکم نامے میں سیب کے لیے M.9 روٹ اسٹاک، اسکیم کے بجٹ میں 3,333 پودے فی ہیکٹر، دو سالہ پودے، کم از کم 5 شاخیں (feathers) اور 4 فٹ یا اس سے زیادہ اونچائی درج ہے۔ مختلف Gala، Fuji، Red Chief، Super Chief، Granny Smith اور Golden Delicious اقسام بھی درج ہیں۔ موجودہ منظور شدہ قسم، روٹ اسٹاک اور سپلائر کی فہرست محکمہ سے تصدیق کریں۔",
+ subsidy:"ترمیم شدہ HDP جدول میں درج فصلوں کے پیکیج کی تخمینہ شدہ لاگت پر مجموعی 50 فیصد سبسڈی درج ہے۔ سیب کے لیے جدول میں کل لاگت ₹39.38 لاکھ فی ہیکٹر، سبسڈی ₹19.69 لاکھ اور کسان کا حصہ ₹19.69 لاکھ درج ہے۔ یہ حکم نامے کے جدول کے اعداد ہیں، موجودہ منظوری کی ضمانت نہیں؛ اصل رقم DPR، اہلیت، اہداف، معائنہ اور دستیاب بجٹ پر منحصر ہے۔",
+ components:"سیب کے بجٹ میں پودے، ٹریلس، مائیکرو آبپاشی، اینٹی ہیل نیٹ، زمین کی تیاری/باڑ، گڑھے، ورمی کمپوسٹ، پودوں کے تحفظ کی ادویات اور آلات شامل ہیں۔ متعلقہ CHO کے ساتھ DPR اور مشترکہ معائنہ درکار ہے؛ پہلے معائنے میں تنصیب و شجرکاری اور 90 فیصد سے زیادہ پودوں کی بقا کا ذکر ہے۔",
+ distinguish:"UHD کی وضاحت: زیادہ کثافت والا باغ منتخب قسم، روٹ اسٹاک، مٹی کی گہرائی، ڈھلوان، آبپاشی، ٹریلس اور تربیتی نظام کے مطابق ڈیزائن ہونا چاہیے۔ مذکورہ محکمانہ حکم سیب کے لیے M.9 اور 3,333 پودے فی ہیکٹر کا HDP پیکیج بتاتا ہے، لیکن UHD کے لیے الگ عمومی فاصلہ یا پودوں کی تعداد مقرر نہیں کرتا۔ محکمہ سے منظور شدہ DPR اور تازہ تکنیکی ہدایات مقدم ہیں۔",
+ warning:"پودے خریدنے یا ٹریلس لگانے سے پہلے CHO/HDO سے تحریری طور پر فاصلہ، روٹ اسٹاک، قسم، پودے کا معیار، ٹریلس/ڈرپ/اینٹی ہیل کی خصوصیات، منظور شدہ سروس فراہم کنندہ، سبسڈی اور اسکیم کی موجودہ حیثیت کی تصدیق کریں۔",
+ calcTitle:"پودوں کی تعداد کا حساب (صرف اندازاً)",calcIntro:"قطاروں اور پودوں کے درمیان فاصلہ درج کریں۔ حساب: 10,000 ÷ قطار کا فاصلہ ÷ پودے کا فاصلہ۔ یہ صرف حسابی آلہ ہے، محکمانہ سفارش نہیں۔",row:"قطاروں کا فاصلہ (میٹر)",plant:"پودوں کا فاصلہ (میٹر)",pop:"فی ہیکٹر نظریاتی پودے",note:"یہ فاصلہ صرف اس وقت اپنائیں جب آپ کے مخصوص DPR میں محکمہ اسے منظور کرے۔ راستے، ڈھلوان، پولینائزر اور قابلِ کاشت رقبہ اصل تعداد بدل سکتے ہیں۔",sources:"بنیادی حوالہ: حکومتی حکم نمبر 125-JK (APD) مجریہ 2022، ضمیمہ A؛ SKUAST-J ہائی ڈینسٹی سیب کا پیکیج؛ SKUAST-K سیب باغات کا 2026 رہنما۔"
+},
+ks:{
+ intro:"کشیر منز باغ منصوبہ بندی باپت محکمانہ معلومات۔ ضروری وضاحت: دستیاب جموں کشمیر حکومتی حکم نامہ ترمیم شدہ ہائی ڈینسٹی پلانٹیشن (HDP) سکیمس متعلق چھُ؛ اتھ منز الٹرا ہائی ڈینسٹی (UHD) باپت الگ عام فاصلہ مقرر چھُنہٕ۔ HDP اعداد UHD ڈیزائن سمجھن غلط چھُ۔",
+ title:"محکمانہ HDP حوالہ — حکومتی حکم نمبر 125-JK (APD)، 27 دسمبر 2022",
+ area:"حکم نامس مطابق کم از کم رقبہ 1 کنال تہٕ زیادہ سے زیادہ 40 کنال۔ اتھ منز 12 پھل چھِ: سیب، ناشپاتی، چیری، زیتون، کیوی، آم، لیچی، ترشاوہ پھل، امرود، ڈریگن فروٹ، بادام تہٕ اخروٹ۔ سکیم مدت 2022-23 تا 2026-27 درج چھِ؛ درخواست برونہہ CHO سٕتۍ موجودہ ضلع ہدف، بجٹ تہٕ سکیم جاری آسُن تصدیق کریو۔",
+ apple:"حکم نامس منز سیب باپت M.9 روٹ اسٹاک، بجٹ منز 3,333 پودٕ فی ہیکٹر، دو سالہ پودٕ، کم از کم 5 شاخہٕ (feathers) تہٕ 4 فٹ یا زیادہ قد درج چھُ۔ Gala، Fuji، Red Chief، Super Chief، Granny Smith تہٕ Golden Delicious ہنز کینہہ قسمہٕ درج چھِ۔ موجودہ منظور شدہ قسم، روٹ اسٹاک تہٕ سپلائر فہرست محکمہ سٕتۍ تصدیق کریو۔",
+ subsidy:"ترمیم شدہ HDP جدولس منز درج فصل پیکیج ہنز تخمینہ لاگت پٮ۪ٹھ مجموعی 50 فیصد سبسڈی درج چھِ۔ سیب باپت کل لاگت ₹39.38 لاکھ فی ہیکٹر، سبسڈی ₹19.69 لاکھ تہٕ کسان ہُنٛد حصہ ₹19.69 لاکھ درج چھُ۔ یہ حکم نامہ جدول ہند اعداد چھِ، موجودہ منظوری ضمانت نہ؛ اصل رقم DPR، اہلیت، ہدف، معائنہ تہٕ بجٹ پٮ۪ٹھ منحصر چھِ۔",
+ components:"سیب بجٹس منز پودٕ، ٹریلس، مائیکرو آبپاشی، اینٹی ہیل نیٹ، زمین تیاری/باڑ، گڑھے، ورمی کمپوسٹ، پودن حفاظت ادویات تہٕ آلات شامل چھِ۔ متعلقہ CHO سٕتۍ DPR تہٕ مشترکہ معائنہ ضروری چھُ؛ پہلے معائنس منز تنصیب/شجرکاری تہٕ 90 فیصدہ کھوتہٕ زیادٕ پودن بقا شرط درج چھِ۔",
+ distinguish:"UHD ہنز وضاحت: زیادہ کثافت باغ منتخب قسم، روٹ اسٹاک، زمین گہرائی، ڈھلوان، آبپاشی، ٹریلس تہٕ تربیتی نظام مطابق ڈیزائن گژھِ۔ مذکورہ محکمانہ حکم سیب باپت M.9 تہٕ 3,333 پودٕ فی ہیکٹر ہُنٛد HDP پیکیج چھُ، مگر UHD باپت الگ عام فاصلہ یا پودن تعداد مقرر چھُنہٕ۔ محکمہ منظور شدہ DPR تہٕ تازہ تکنیکی ہدایات اہم چھِ۔",
+ warning:"پودٕ خریدن یا ٹریلس لگان برونہہ CHO/HDO سٕتۍ تحریری تصدیق کریو: فاصلہ، روٹ اسٹاک، قسم، پودٕ معیار، ٹریلس/ڈرپ/اینٹی ہیل خصوصیات، منظور شدہ سروس فراہم کار، سبسڈی تہٕ سکیم موجودہ حیثیت۔",
+ calcTitle:"پودن تعداد حساب (صرف اندازاً)",calcIntro:"قطار تہٕ پودن درمیان فاصلہ درج کریو۔ حساب: 10,000 ÷ قطار فاصلہ ÷ پودٕ فاصلہ۔ یہ صرف حساب آلہ چھُ، محکمانہ سفارش نہ۔",row:"قطارن ہُنٛد فاصلہ (میٹر)",plant:"پودن ہُنٛد فاصلہ (میٹر)",pop:"فی ہیکٹر نظریاتی پودٕ",note:"یہ فاصلہ صرف تٔمۍ وقت اپنٲویو ییلہِ تُہند مخصوص DPR منز محکمہ منظوری دِیہ۔ راستہ، ڈھلوان، پولینائزر تہٕ قابل کاشت رقبہ اصل تعداد بدلاوان۔",sources:"بنیادی حوالہ: حکومتی حکم نمبر 125-JK (APD) مجریہ 2022، ضمیمہ A؛ SKUAST-J ہائی ڈینسٹی سیب پیکیج؛ SKUAST-K سیب باغ 2026 رہنما۔"
+}
+};
+function renderUhdGuide(){
+ const t=UHD_TEXT[lang]||UHD_TEXT.en;
+ const title=document.getElementById("uhdTitle");if(!title)return;
+ title.textContent="🌳 "+(lang==="en"?"Ultra High-Density (UHD) & Departmental HDP Norms":lang==="ur"?"الٹرا ہائی ڈینسٹی (UHD) اور محکمانہ HDP معیار":"الٹرا ہائی ڈینسٹی (UHD) تہٕ محکمانہ HDP معیار");
+ document.getElementById("uhdIntro").textContent=t.intro;
+ document.getElementById("uhdGuideContent").innerHTML="<h3>"+t.title+"</h3><p>"+t.area+"</p><h3>"+(lang==="en"?"Apple package in the order":lang==="ur"?"حکم نامے میں سیب کا پیکیج":"حکم نامس منز سیب پیکیج")+"</h3><p>"+t.apple+"</p><p>"+t.subsidy+"</p><p>"+t.components+"</p><h3>"+(lang==="en"?"HDP is not automatically UHD":lang==="ur"?"HDP لازماً UHD نہیں":"HDP لازماً UHD چھُنہٕ")+"</h3><p>"+t.distinguish+"</p>";
+ document.getElementById("uhdWarning").textContent=t.warning;
+ document.getElementById("uhdCalculatorTitle").textContent=t.calcTitle;
+ document.getElementById("uhdCalculatorIntro").textContent=t.calcIntro;
+ document.getElementById("uhdRowLabel").childNodes[0].nodeValue=t.row;
+ document.getElementById("uhdPlantLabel").childNodes[0].nodeValue=t.plant;
+ document.getElementById("uhdCalculatorNote").textContent=t.note;
+ document.getElementById("uhdSources").textContent=t.sources;
+ calculateUhdPopulation();
+}
+function calculateUhdPopulation(){
+ const row=Number(document.getElementById("uhdRow")?.value),plant=Number(document.getElementById("uhdPlant")?.value);
+ const out=document.getElementById("uhdPopulation");if(!out)return;
+ const t=UHD_TEXT[lang]||UHD_TEXT.en;
+ out.textContent=row>0&&plant>0?(t.pop+": "+Math.round(10000/(row*plant)).toLocaleString()+" plants/ha"):"Enter valid positive spacing values.";
+}
+
 function makePhotoReport(){
  const crop=document.getElementById("photoCrop").value.trim()||"Not specified";
  const part=document.getElementById("photoPart").value;
