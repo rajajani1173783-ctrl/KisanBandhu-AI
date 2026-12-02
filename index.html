@@ -155,17 +155,33 @@ let lang="en";
 function tr(k){return (T[lang]&&T[lang][k])||T.en[k]||k}
 const originalPageText=new Map();
 function setLanguage(v){
- lang=v;document.documentElement.lang=v;document.documentElement.dir=v==="en"?"ltr":"rtl";
- document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=tr(el.dataset.i18n));
- document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=tr(el.dataset.i18nPlaceholder));
+ if(!T[v])v="en";
+ if(originalPageText.size===0){
+  const firstWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  while(firstWalker.nextNode())originalPageText.set(firstWalker.currentNode,firstWalker.currentNode.nodeValue);
+ }
+ originalPageText.forEach((original,node)=>{if(node.isConnected)node.nodeValue=original;});
+ lang=v;
+ document.documentElement.lang=v;
+ document.documentElement.dir=v==="en"?"ltr":"rtl";
+ document.querySelectorAll("[data-i18n]").forEach(el=>{el.textContent=tr(el.dataset.i18n);});
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{el.placeholder=tr(el.dataset.i18nPlaceholder);});
  const dict=UI_TRANSLATIONS[v]||{};
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
  nodes.forEach(node=>{const raw=node.nodeValue,trim=raw.trim();if(dict[trim])node.nodeValue=raw.replace(trim,dict[trim]);});
- document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(dict[el.placeholder])el.placeholder=dict[el.placeholder]});
+ document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{
+  const original=el.getAttribute("data-original-placeholder")||el.placeholder;
+  if(!el.hasAttribute("data-original-placeholder"))el.setAttribute("data-original-placeholder",original);
+  el.placeholder=v==="en"?original:(dict[original]||el.placeholder);
+ });
+ const status=document.getElementById("languageStatus");
+ if(status)status.textContent=v==="ur"?"زبان: اردو":v==="ks"?"زبان: کٲشُر":"Language: English";
+ const selector=document.getElementById("language");
+ if(selector&&selector.value!==v)selector.value=v;
  try{localStorage.setItem("kb_lang",v)}catch(e){}
 }
-document.getElementById("language").addEventListener("change",e=>setLanguage(e.target.value));
+window.setLanguage=setLanguage;
 const advice={
 apple:"Apple orchard basics (Kashmir):\n• Keep the tree basin free of weeds and avoid injuring roots during hoeing.\n• Maintain even soil moisture; avoid waterlogging and prolonged dryness.\n• Prune only in the appropriate dormant-season window using clean, sharp tools.\n• Monitor regularly for scab, powdery mildew, mites and borer symptoms.\n• Do not apply a pesticide or fertilizer dose without checking the current local advisory and product label.",
 disease:"For a plant health problem:\n• Check whether symptoms affect old leaves, new leaves, one branch or the whole plant.\n• Look under leaves for insects, webbing, eggs or fungal growth.\n• Note recent rain, irrigation, spray and fertilizer history.\n• Remove severely affected fallen plant material where appropriate; clean tools.\n• Share clear photos of the whole plant and close-up symptoms with your local horticulture officer before spraying.",
