@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:#f3f8f3;color:#183629}
 header{background:linear-gradient(135deg,#176b4d,#0d4934);color:#fff;padding:36px 18px 40px;border-radius:0 0 26px 26px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:900px;margin:auto}
-.brand{font-size:30px;font-weight:800;letter-spacing:-.5px}.tag{margin:8px 0 0;color:#e0f2e7;font-size:19px}
+.brand{font-size:30px;font-weight:800;letter-spacing:-.5px}.zs-logo{width:42px;height:42px;margin:8px 0 2px;display:flex;align-items:center;justify-content:center;border:2px solid #d9f2df;border-radius:50%;background:#fff;color:#176b4d;font-size:17px;font-weight:900;letter-spacing:1px;box-shadow:0 2px 8px #0002}.tag{margin:8px 0 0;color:#e0f2e7;font-size:19px}
 select,input,textarea{font:inherit}select{padding:9px;border-radius:10px;border:1px solid #cbd9ce;background:#fff;color:#183629}
 main{padding:22px 18px;max-width:900px;margin:auto}.welcome{background:#fff;padding:28px 24px;border-radius:28px;margin:30px 0 34px;box-shadow:0 3px 14px #173c2410}
 h2{font-size:23px;margin:0 0 14px}.muted{color:#63766a;font-size:17px;line-height:1.5}
@@ -30,7 +30,7 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 </style>
 </head>
 <body>
-<header><div class="top"><div><div class="brand" data-i18n="title">🌱 KisanBandhu AI</div><p class="tag" data-i18n="tagline">Your smart farming companion</p></div>
+<header><div class="top"><div><div class="brand" data-i18n="title">🌱 KisanBandhu AI</div><div class="zs-logo" aria-label="ZS logo">ZS</div><p class="tag" data-i18n="tagline">Your smart farming companion</p></div>
 <label><span class="small" style="color:#fff" data-i18n="language">Language</span><br><select id="language" aria-label="Select language"><option value="en">English</option><option value="ur">اردو</option><option value="ks">کٲشُر</option></select></label></div></header>
 <main>
 <section class="creator" aria-label="App creator"><div id="creatorFallback" class="creator-photo creator-fallback" aria-hidden="true">ZS</div><img id="creatorPhoto" class="creator-photo hidden" src="creator.jpg" alt="Photograph of Zulkarnane Sajad" onload="this.classList.remove('hidden');document.getElementById('creatorFallback').classList.add('hidden')" onerror="this.classList.add('hidden')"><div><h2>Created by Zulkarnane Sajad</h2><p>Founder &amp; Creator of KisanBandhu AI</p><p>Building practical digital support for farmers of Jammu &amp; Kashmir.</p></div></section>
