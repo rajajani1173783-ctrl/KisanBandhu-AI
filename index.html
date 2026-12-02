@@ -177,10 +177,8 @@ function tr(k){return (T[lang]&&T[lang][k])||T.en[k]||k}
 const originalPageText=new Map();
 function setLanguage(v){
  if(!T[v])v="en";
- if(originalPageText.size===0){
-  const firstWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  while(firstWalker.nextNode())originalPageText.set(firstWalker.currentNode,firstWalker.currentNode.nodeValue);
- }
+ const firstWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(firstWalker.nextNode()){const node=firstWalker.currentNode;if(!originalPageText.has(node))originalPageText.set(node,node.nodeValue);}
  originalPageText.forEach((original,node)=>{if(node.isConnected)node.nodeValue=original;});
  lang=v;
  document.documentElement.lang=v;
@@ -207,7 +205,7 @@ const advice={
 apple:"Apple orchard basics (Kashmir):\n• Keep the tree basin free of weeds and avoid injuring roots during hoeing.\n• Maintain even soil moisture; avoid waterlogging and prolonged dryness.\n• Prune only in the appropriate dormant-season window using clean, sharp tools.\n• Monitor regularly for scab, powdery mildew, mites and borer symptoms.\n• Do not apply a pesticide or fertilizer dose without checking the current local advisory and product label.",
 disease:"For a plant health problem:\n• Check whether symptoms affect old leaves, new leaves, one branch or the whole plant.\n• Look under leaves for insects, webbing, eggs or fungal growth.\n• Note recent rain, irrigation, spray and fertilizer history.\n• Remove severely affected fallen plant material where appropriate; clean tools.\n• Share clear photos of the whole plant and close-up symptoms with your local horticulture officer before spraying.",
 water:"Irrigation guidance:\n• Check soil moisture below the surface before watering; the surface alone can be misleading.\n• Prefer slow, even watering around the active root zone rather than frequent shallow splashing.\n• Improve drainage where water stands; waterlogging can damage roots.\n• Adjust watering to soil type, tree age, rainfall and growth stage.\n• Mulch can help conserve moisture, but keep it away from the trunk.",
-weather:"Weather precautions:\n• Check an official local forecast before irrigation, spraying or field work.\n• Avoid spraying in strong wind, during rain, or outside label temperature limits.\n• Before frost or hail risk, follow local horticulture department advisories.\n• Ensure orchard drains are clear ahead of heavy rain.\n• This app does not currently fetch live weather data.",
+weather:"Weather precautions:\n• Check an official local forecast before irrigation, spraying or field work.\n• Avoid spraying in strong wind, during rain, or outside label temperature limits.\n• Before frost or hail risk, follow local horticulture department advisories.\n• Ensure orchard drains are clear ahead of heavy rain.\n• Check the Live Weather panel for current conditions and the 7-day forecast; if data does not load, retry when internet is available.",
 soil:"Soil and nutrition:\n• Get a soil test before deciding fertilizer type or dose.\n• Base nutrient application on soil test, tree age, crop load and local recommendations.\n• Apply organic matter only when well decomposed and suitable for the crop.\n• Avoid excess nitrogen; it can promote soft growth and increase some disease risks.\n• Keep fertilizer away from direct trunk contact and follow official guidance."
 };
 
@@ -276,6 +274,42 @@ const cropLibrary = [
 {name:"Capsicum",type:"vegetable",season:"Warm-season crop; protected cultivation is common in cooler areas.",guide:"Use healthy transplants and well-drained soil. Stake plants, maintain even moisture and avoid excessive nitrogen. Monitor aphids, thrips, mites, bacterial spot and blossom-end rot."},
 {name:"Chilli",type:"vegetable",season:"Warm-season crop; pungent and sweet types differ.",guide:"Raise healthy seedlings, transplant after cold risk and avoid waterlogging. Rotate crops and monitor thrips, mites, aphids, leaf curl and fruit rots. Use clean seed and local IPM advice."},
 {name:"Garlic chives / leafy greens",type:"vegetable",season:"Cool-season leafy group; local species and use vary.",guide:"Identify the crop correctly before applying any input. Use clean seed or planting material, fertile well-drained soil and steady moisture. Harvest cleanly and monitor leaf-feeding pests."}
+,{name:"Quince",type:"fruit",season:"Temperate fruit; flowering and harvest timing vary locally.",guide:"Choose a locally suitable cultivar and a well-drained sunny site. Maintain an open canopy, monitor leaf spots and fruit rots, and harvest at suitable maturity."}
+,{name:"Mulberry",type:"fruit",season:"Temperate/subtropical tree fruit.",guide:"Plant healthy nursery material, allow canopy space, prune selectively and monitor scale insects, leaf spots and fruit spoilage."}
+,{name:"Persimmon",type:"fruit",season:"Temperate fruit; cultivar and frost exposure affect performance.",guide:"Select locally adapted cultivars, ensure drainage and protect young trees from severe frost. Support branches when crop load is heavy."}
+,{name:"Fig",type:"fruit",season:"Warm-site fruit; protect from severe winter cold.",guide:"Choose a warm sheltered site, maintain drainage and prune to a manageable framework. Harvest ripe fruit promptly and monitor fruit flies and rots."}
+,{name:"Ber",type:"fruit",season:"Hardy arid/subtropical fruit; climate suitability matters.",guide:"Use healthy plants, provide sunlight and drainage, prune for an accessible canopy and monitor fruit fly and powdery mildew."}
+,{name:"Amla",type:"fruit",season:"Hardy subtropical fruit tree; protect young plants from harsh cold.",guide:"Use healthy grafted plants, maintain a well-drained basin and monitor fruit drop and fungal problems. Confirm local suitability before planting."}
+,{name:"Litchi",type:"fruit",season:"Subtropical fruit requiring a warm, humid growing environment.",guide:"Plant only in a suitable climate, protect young trees from cold and hot dry winds, maintain moisture and monitor fruit borer and mites."}
+,{name:"Avocado",type:"fruit",season:"Warm-climate fruit; highly sensitive to frost and poor drainage.",guide:"Plant only where climate and soil are suitable. Ensure excellent drainage, protect from frost and avoid disturbing shallow roots."}
+,{name:"Blueberry",type:"fruit",season:"Specialty fruit requiring acidic, well-drained growing media.",guide:"Confirm soil pH and cultivar suitability before planting. Use suitable acidic media, consistent moisture and mulch; monitor birds and root diseases."}
+,{name:"Raspberry",type:"fruit",season:"Temperate berry; cane type determines pruning and harvest.",guide:"Use disease-free planting material, trellis canes, maintain airflow and remove spent canes according to the variety. Monitor cane blights and mites."}
+,{name:"Blackberry",type:"fruit",season:"Berry crop; thornless and thorny cultivars differ.",guide:"Provide support, prune spent canes, maintain drainage and harvest ripe berries regularly. Monitor cane diseases and fruit rots."}
+,{name:"Currant",type:"fruit",season:"Temperate berry crop; local cultivar adaptation matters.",guide:"Plant in suitable cool sites, prune older wood as recommended and maintain moisture. Monitor aphids, leaf spots and powdery mildew."}
+,{name:"Gooseberry",type:"fruit",season:"Temperate berry crop.",guide:"Choose suitable cultivars, maintain an open framework and remove diseased material. Monitor powdery mildew and defoliating pests."}
+,{name:"Kinnow",type:"fruit",season:"Citrus hybrid; suitable only in appropriate warmer locations.",guide:"Use certified disease-free plants, ensure drainage and protect from frost. Monitor citrus psylla, leaf miner and nutrient deficiencies."}
+,{name:"Lemon",type:"fruit",season:"Citrus fruit; frost-sensitive in colder locations.",guide:"Choose a sheltered warm site or protected system, avoid waterlogging and protect young plants in winter. Monitor citrus canker and leaf miner."}
+,{name:"Orange",type:"fruit",season:"Citrus fruit suited to warmer microclimates.",guide:"Use true-to-type certified plants, ensure drainage and protect from cold. Monitor citrus psylla, leaf miner, canker and nutrient symptoms."}
+,{name:"Muskmelon",type:"fruit",season:"Warm-season cucurbit; frost-sensitive.",guide:"Sow in warm soil after frost risk, use well-drained beds and steady moisture. Rotate cucurbits and monitor powdery mildew, aphids and fruit fly."}
+,{name:"Watermelon",type:"fruit",season:"Warm-season cucurbit requiring a long warm period.",guide:"Use suitable early varieties where the season is short, provide well-drained soil and avoid irregular watering near maturity. Monitor fruit fly and wilt."}
+,{name:"Dragon fruit",type:"fruit",season:"Warm-climate climbing cactus; requires support and frost protection.",guide:"Use healthy cuttings, sturdy support and excellent drainage. Avoid overwatering and protect from cold and stem rots."}
+,{name:"Sweet corn",type:"vegetable",season:"Warm-season cereal vegetable; sowing window varies by altitude.",guide:"Use fresh suitable seed, sow in blocks for pollination and maintain moisture at tasselling and cob filling. Rotate fields and scout for fall armyworm."}
+,{name:"Knol-khol",type:"vegetable",season:"Cool-season brassica popular in Kashmir.",guide:"Transplant healthy seedlings at the recommended stage, maintain steady moisture and harvest swollen stems while tender. Monitor aphids and caterpillars."}
+,{name:"Beetroot",type:"vegetable",season:"Cool-season root crop.",guide:"Prepare fine, stone-free soil, thin seedlings and maintain even moisture for uniform roots. Avoid excess nitrogen and monitor leaf spots."}
+,{name:"Sweet potato",type:"vegetable",season:"Warm-season root crop; frost-sensitive.",guide:"Use healthy slips, plant in loose well-drained soil and avoid waterlogging. Rotate fields and monitor weevils and virus symptoms."}
+,{name:"Leek",type:"vegetable",season:"Cool-season allium crop.",guide:"Use healthy seedlings, transplant into fertile well-drained soil and maintain moisture. Rotate alliums and monitor thrips and rust."}
+,{name:"Spring onion",type:"vegetable",season:"Cool-season allium grown for green leaves and stems.",guide:"Sow or transplant healthy material, keep weeds controlled and harvest at the desired stage. Monitor thrips and leaf diseases."}
+,{name:"Celery",type:"vegetable",season:"Cool-season crop requiring steady moisture.",guide:"Use healthy transplants, maintain consistent soil moisture and fertile soil. Avoid drought stress and monitor leaf spots and aphids."}
+,{name:"Fenugreek",type:"vegetable",season:"Cool-season leafy and seed legume.",guide:"Direct sow in a fine seedbed, thin where needed and avoid waterlogging. Harvest leaves young or allow plants to mature for seed."}
+,{name:"Coriander",type:"vegetable",season:"Cool-season herb; leaf and seed production differ.",guide:"Sow in succession for leafy harvest, maintain light moisture and avoid hot conditions that cause bolting. Monitor aphids and leaf spots."}
+,{name:"Mint",type:"vegetable",season:"Perennial aromatic herb; spreads by runners.",guide:"Plant healthy runners in moist fertile soil with containment, harvest regularly and monitor rust and leaf-feeding pests."}
+,{name:"Parsley",type:"vegetable",season:"Cool-season herb.",guide:"Sow fresh seed in fertile well-drained soil, maintain moisture during establishment and harvest outer leaves. Monitor leaf miners and aphids."}
+,{name:"Dill",type:"vegetable",season:"Cool-season herb; can be direct-sown.",guide:"Direct sow in a sunny well-drained bed, avoid transplant disturbance and harvest leaves before flowering. Monitor aphids."}
+,{name:"Cowpea (Lobia)",type:"vegetable",season:"Warm-season legume.",guide:"Use healthy seed, sow in warm soil and avoid waterlogging. Rotate crops and scout for pod borers, aphids and mosaic symptoms."}
+,{name:"Zucchini",type:"vegetable",season:"Warm-season summer squash.",guide:"Sow after frost risk, provide space and steady moisture, and harvest young fruits frequently. Monitor powdery mildew, aphids and fruit fly."}
+,{name:"Brussels sprouts",type:"vegetable",season:"Cool-season brassica with a long growing period.",guide:"Use healthy transplants, maintain steady nutrition and moisture, and rotate brassicas. Scout for aphids, cabbage butterfly and diamondback moth."}
+,{name:"Asparagus",type:"vegetable",season:"Perennial vegetable; requires a prepared long-term bed.",guide:"Establish crowns in deep well-drained soil, control weeds and allow fern growth after harvest to replenish roots. Confirm local winter suitability."}
+
 ];
 function cropEmoji(name,type){
  const icons={Apple:"🍎",Pear:"🍐",Peach:"🍑",Plum:"🟣",Cherry:"🍒",Apricot:"🍑",Walnut:"🌰",Almond:"🌰",Grape:"🍇",Strawberry:"🍓",Pomegranate:"🍎",Citrus:"🍊",Mango:"🥭",Banana:"🍌",Papaya:"🍈",Guava:"🍐",Kiwi:"🥝",Potato:"🥔",Tomato:"🍅",Onion:"🧅",Garlic:"🧄",Cabbage:"🥬",Cauliflower:"🥦",Broccoli:"🥦",Peas:"🫛","French bean":"🫘",Carrot:"🥕",Radish:"🥕",Turnip:"🥬",Spinach:"🥬",Lettuce:"🥬",Cucumber:"🥒",Pumpkin:"🎃","Bottle gourd":"🥒","Bitter gourd":"🥒",Okra:"🌿",Brinjal:"🍆",Capsicum:"🫑",Chilli:"🌶️","Garlic chives / leafy greens":"🌱"};
@@ -370,7 +404,9 @@ async function loadWeather(){
  status.textContent="Fetching latest forecast for "+place+"…";current.classList.add("hidden");forecast.classList.add("hidden");
  const url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max&timezone=Asia%2FKolkata&forecast_days=7";
  try{
-  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("Weather service error "+res.status);
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+  let res;try{res=await fetch(url,{cache:"no-store",signal:controller.signal});}finally{clearTimeout(timeout);}
+  if(!res.ok)throw new Error("Weather service error "+res.status);
   const data=await res.json();if(!data.current||!data.daily)throw new Error("Incomplete weather data");
   const n=data.current,d=data.daily;
   current.innerHTML="<h3>"+place+" — "+weatherDescription(n.weather_code)+"</h3><p style='font-size:34px;font-weight:800;margin:8px 0'>"+Math.round(n.temperature_2m)+"°C</p><p>Feels like: "+Math.round(n.apparent_temperature)+"°C</p><p>Humidity: "+n.relative_humidity_2m+"% · Wind: "+n.wind_speed_10m+" km/h</p><p>Precipitation now: "+n.precipitation+" mm · Rain: "+n.rain+" mm</p><p class='small'>Model time: "+String(n.time||"").replace("T"," ")+"</p>";
@@ -378,7 +414,7 @@ async function loadWeather(){
   let h="<h3>7-day forecast</h3><div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse;text-align:left'><thead><tr><th style='padding:8px'>Day</th><th style='padding:8px'>Conditions</th><th style='padding:8px'>Min / Max</th><th style='padding:8px'>Rain chance</th></tr></thead><tbody>";
   for(let i=0;i<d.time.length;i++){const dt=new Date(d.time[i]+"T12:00:00+05:30"),label=dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});h+="<tr><td style='padding:8px;border-top:1px solid #ddd'>"+label+"</td><td style='padding:8px;border-top:1px solid #ddd'>"+weatherDescription(d.weather_code[i])+"</td><td style='padding:8px;border-top:1px solid #ddd'>"+Math.round(d.temperature_2m_min[i])+"° / "+Math.round(d.temperature_2m_max[i])+"°C</td><td style='padding:8px;border-top:1px solid #ddd'>"+(d.precipitation_probability_max[i]??"—")+"%</td></tr>";}
   forecast.innerHTML=h+"</tbody></table></div>";forecast.classList.remove("hidden");status.textContent="Live forecast loaded for "+place+".";
- }catch(e){status.textContent="Weather could not load. Check internet and tap Refresh weather. "+e.message;}
+ }catch(e){status.textContent=(e.name==="AbortError"?"Weather request timed out. ":"Weather could not load. ")+"Check internet, keep the app online and tap Refresh weather. "+(e.message||"");}
 }
 function useWeatherLocation(){
  const status=document.getElementById("weatherStatus");if(!navigator.geolocation){status.textContent="Location is not supported. Select a town instead.";return;}
