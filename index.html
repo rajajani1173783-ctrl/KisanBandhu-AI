@@ -40,11 +40,23 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 <button class="card" onclick="quick('apple')"><span>🍎</span><h3 data-i18n="orchard">Apple orchard</h3><p data-i18n="orchardDesc">Seasonal orchard care</p></button>
 <button class="card" onclick="quick('disease')"><span>🌿</span><h3 data-i18n="crop">Crop health</h3><p data-i18n="cropDesc">Common symptoms and first steps</p></button>
 <button class="card" onclick="quick('water')"><span>💧</span><h3 data-i18n="irrigation">Irrigation</h3><p data-i18n="irrigationDesc">Water and soil moisture advice</p></button>
-<button class="card" onclick="quick('weather')"><span>🌦️</span><h3 data-i18n="weather">Weather planning</h3><p data-i18n="weatherDesc">Weather-aware farm precautions</p></button>
+<button class="card" onclick="showWeather()"><span>🌦️</span><h3 data-i18n="weather">Live weather</h3><p data-i18n="weatherDesc">Current conditions and 7-day forecast</p></button>
 <button class="card" onclick="showRegistration()"><span>🧑‍🌾</span><h3 data-i18n="register">Farmer registration</h3><p data-i18n="registerDesc">Save your farm details on this device</p></button>
 <button class="card" onclick="quick('soil')"><span>🧪</span><h3 data-i18n="soil">Soil and nutrition</h3><p data-i18n="soilDesc">Soil testing and nutrient basics</p></button>
 </div>
 
+<section class="panel" id="liveWeather">
+<h2>🌦️ Live weather forecast</h2>
+<p class="muted">Current conditions and a 7-day forecast for your area.</p>
+<label for="weatherLocation"><b>Select location</b></label>
+<select id="weatherLocation" style="width:100%;margin:7px 0 12px">
+<option value="34.1667,74.5667">Pattan (default)</option><option value="34.2000,74.3500">Baramulla</option><option value="34.3000,74.4700">Sopore</option><option value="34.0700,74.8300">Srinagar</option><option value="33.5900,75.1600">Qazigund</option>
+</select>
+<div class="actions"><button type="button" onclick="loadWeather()">Refresh weather</button><button type="button" class="secondary" onclick="useWeatherLocation()">Use my phone location</button></div>
+<div id="weatherStatus" class="small" aria-live="polite">Loading live weather for Pattan…</div>
+<div id="weatherCurrent" class="panel hidden" aria-live="polite"></div><div id="weatherForecast" class="panel hidden"></div>
+<p class="small">Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Forecasts are estimates; check official local advisories before farm operations.</p>
+</section>
 <section class="panel" id="knowledge">
 <h2>📚 Kashmir Farmer Knowledge Centre</h2>
 <p class="muted">Practical learning notes for orchardists and farmers. Choose a topic to read step-by-step guidance.</p>
@@ -261,7 +273,34 @@ document.getElementById("plantPhoto").addEventListener("change",function(){
  if(!file.type.startsWith("image/")){this.value="";img.classList.add("hidden");return;}
  const reader=new FileReader();reader.onload=()=>{img.src=reader.result;img.classList.remove("hidden");};reader.readAsDataURL(file);
 });
-\nfunction quick(topic){document.getElementById("question").value=topic==="apple"?"How should I care for my apple orchard?":topic==="disease"?"My crop has disease symptoms. What should I check?":topic==="water"?"How should I manage irrigation?":topic==="weather"?"What weather precautions should farmers take?":"How can I improve soil health?";document.getElementById("assistant").scrollIntoView({behavior:"smooth"});ask()}
+\nconst weatherPlaces={"34.1667,74.5667":"Pattan","34.2000,74.3500":"Baramulla","34.3000,74.4700":"Sopore","34.0700,74.8300":"Srinagar","33.5900,75.1600":"Qazigund"};
+function weatherDescription(code){
+ const m={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",56:"Freezing drizzle",57:"Heavy freezing drizzle",61:"Slight rain",63:"Moderate rain",65:"Heavy rain",66:"Freezing rain",67:"Heavy freezing rain",71:"Slight snow",73:"Moderate snow",75:"Heavy snow",77:"Snow grains",80:"Rain showers",81:"Moderate showers",82:"Heavy showers",85:"Snow showers",86:"Heavy snow showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Severe thunderstorm with hail"};
+ return m[code]||"Conditions unavailable";
+}
+function showWeather(){document.getElementById("liveWeather").scrollIntoView({behavior:"smooth",block:"start"});loadWeather();}
+async function loadWeather(){
+ const select=document.getElementById("weatherLocation"),status=document.getElementById("weatherStatus"),current=document.getElementById("weatherCurrent"),forecast=document.getElementById("weatherForecast");
+ const a=select.value.split(","),lat=Number(a[0]),lon=Number(a[1]),place=weatherPlaces[select.value]||"Your location";
+ status.textContent="Fetching latest forecast for "+place+"…";current.classList.add("hidden");forecast.classList.add("hidden");
+ const url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,rain,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max&timezone=Asia%2FKolkata&forecast_days=7";
+ try{
+  const res=await fetch(url,{cache:"no-store"});if(!res.ok)throw new Error("Weather service error "+res.status);
+  const data=await res.json();if(!data.current||!data.daily)throw new Error("Incomplete weather data");
+  const n=data.current,d=data.daily;
+  current.innerHTML="<h3>"+place+" — "+weatherDescription(n.weather_code)+"</h3><p style='font-size:34px;font-weight:800;margin:8px 0'>"+Math.round(n.temperature_2m)+"°C</p><p>Feels like: "+Math.round(n.apparent_temperature)+"°C</p><p>Humidity: "+n.relative_humidity_2m+"% · Wind: "+n.wind_speed_10m+" km/h</p><p>Precipitation now: "+n.precipitation+" mm · Rain: "+n.rain+" mm</p><p class='small'>Model time: "+String(n.time||"").replace("T"," ")+"</p>";
+  current.classList.remove("hidden");
+  let h="<h3>7-day forecast</h3><div style='overflow-x:auto'><table style='width:100%;border-collapse:collapse;text-align:left'><thead><tr><th style='padding:8px'>Day</th><th style='padding:8px'>Conditions</th><th style='padding:8px'>Min / Max</th><th style='padding:8px'>Rain chance</th></tr></thead><tbody>";
+  for(let i=0;i<d.time.length;i++){const dt=new Date(d.time[i]+"T12:00:00+05:30"),label=dt.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});h+="<tr><td style='padding:8px;border-top:1px solid #ddd'>"+label+"</td><td style='padding:8px;border-top:1px solid #ddd'>"+weatherDescription(d.weather_code[i])+"</td><td style='padding:8px;border-top:1px solid #ddd'>"+Math.round(d.temperature_2m_min[i])+"° / "+Math.round(d.temperature_2m_max[i])+"°C</td><td style='padding:8px;border-top:1px solid #ddd'>"+(d.precipitation_probability_max[i]??"—")+"%</td></tr>";}
+  forecast.innerHTML=h+"</tbody></table></div>";forecast.classList.remove("hidden");status.textContent="Live forecast loaded for "+place+".";
+ }catch(e){status.textContent="Weather could not load. Check internet and tap Refresh weather. "+e.message;}
+}
+function useWeatherLocation(){
+ const status=document.getElementById("weatherStatus");if(!navigator.geolocation){status.textContent="Location is not supported. Select a town instead.";return;}
+ status.textContent="Waiting for phone location permission…";
+ navigator.geolocation.getCurrentPosition(p=>{const val=p.coords.latitude.toFixed(4)+","+p.coords.longitude.toFixed(4),s=document.getElementById("weatherLocation");let o=Array.from(s.options).find(x=>x.value===val);if(!o){o=document.createElement("option");o.value=val;o.textContent="My phone location";s.appendChild(o);}s.value=val;loadWeather();},()=>{status.textContent="Location unavailable. Please choose a town from the list.";},{timeout:10000,maximumAge:600000});
+}
+function quick(topic){document.getElementById("question").value=topic==="apple"?"How should I care for my apple orchard?":topic==="disease"?"My crop has disease symptoms. What should I check?":topic==="water"?"How should I manage irrigation?":topic==="weather"?"What weather precautions should farmers take?":"How can I improve soil health?";document.getElementById("assistant").scrollIntoView({behavior:"smooth"});ask()}
 function getAIEndpoint(){try{return localStorage.getItem("kb_ai_endpoint")||""}catch(e){return ""}}
 function saveAIEndpoint(){
  const field=document.getElementById("aiEndpoint");
