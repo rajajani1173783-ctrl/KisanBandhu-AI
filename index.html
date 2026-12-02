@@ -8,15 +8,15 @@
 <style>
 :root{--green:#176b4d;--dark:#123d2d;--pale:#edf7ef;--gold:#f0b84b}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Arial,sans-serif;background:#f3f8f3;color:#183629}
-header{background:linear-gradient(135deg,#176b4d,#0d4934);color:#fff;padding:18px 18px 28px;border-radius:0 0 24px 24px}
+header{background:linear-gradient(135deg,#176b4d,#0d4934);color:#fff;padding:36px 18px 40px;border-radius:0 0 26px 26px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;max-width:900px;margin:auto}
-.brand{font-size:22px;font-weight:800}.tag{margin:5px 0 0;color:#e0f2e7;font-size:14px}
-select,input,textarea{font:inherit}select{padding:10px;border-radius:10px;border:1px solid #cbd9ce;background:#fff;color:#183629}
-main{padding:18px;max-width:900px;margin:auto}.welcome{background:#fff;padding:20px;border-radius:18px;margin:16px 0;box-shadow:0 3px 14px #173c2410}
-h2{font-size:20px;margin:0 0 10px}.muted{color:#63766a;font-size:14px;line-height:1.5}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.card{background:white;padding:16px 14px;border-radius:16px;text-align:left;border:1px solid #e4eee5;box-shadow:0 2px 8px #00000009;cursor:pointer;color:inherit;width:100%}
-.card:focus,.card:hover{outline:2px solid #9ac7a8}.card span{font-size:27px}.card h3{font-size:15px;margin:8px 0 4px}.card p{font-size:12px;color:#64766b;margin:0}
+.brand{font-size:30px;font-weight:800;letter-spacing:-.5px}.tag{margin:8px 0 0;color:#e0f2e7;font-size:19px}
+select,input,textarea{font:inherit}select{padding:9px;border-radius:10px;border:1px solid #cbd9ce;background:#fff;color:#183629}
+main{padding:22px 18px;max-width:900px;margin:auto}.welcome{background:#fff;padding:28px 24px;border-radius:28px;margin:30px 0 34px;box-shadow:0 3px 14px #173c2410}
+h2{font-size:23px;margin:0 0 14px}.muted{color:#63766a;font-size:17px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:white;padding:24px 14px;border-radius:26px;text-align:center;border:1px solid #edf2ed;box-shadow:0 4px 16px #00000009;cursor:pointer;color:inherit;width:100%;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card:focus,.card:hover{outline:2px solid #9ac7a8}.card span{font-size:42px;line-height:1.2}.card h3{font-size:18px;margin:12px 0 6px}.card p{font-size:14px;color:#64766b;margin:0}
 button{background:var(--green);color:white;border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:650;cursor:pointer}
 button.secondary{background:#e7f2e9;color:var(--dark)}button:focus,input:focus,textarea:focus,select:focus{outline:2px solid #83b996;outline-offset:2px}
 .panel{background:#fff;padding:18px;border-radius:16px;margin-top:16px;border:1px solid #e4eee5}
@@ -24,7 +24,7 @@ input,textarea{width:100%;padding:12px;border:1px solid #ccd9ce;border-radius:10
 #answer{white-space:pre-wrap;line-height:1.6;font-size:14px;background:#f0f7f1;padding:14px;border-radius:12px;margin-top:12px;min-height:42px}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.hidden{display:none!important}.small{font-size:12px;color:#6b7c70}
 footer{text-align:center;color:#718075;font-size:12px;padding:25px}
-[dir=rtl] body,[dir=rtl] .card{text-align:right}[dir=rtl] .top{flex-direction:row-reverse}
+[dir=rtl] body{text-align:right}[dir=rtl] .card{text-align:center}[dir=rtl] .top{flex-direction:row-reverse}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
