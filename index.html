@@ -153,15 +153,26 @@ ks:{
 };
 let lang="en";
 function tr(k){return (T[lang]&&T[lang][k])||T.en[k]||k}
+const originalPageText=new Map();
 function setLanguage(v){
  lang=v;document.documentElement.lang=v;document.documentElement.dir=v==="en"?"ltr":"rtl";
+ const dict=UI_TRANSLATIONS[v]||{};
  document.querySelectorAll("[data-i18n]").forEach(el=>el.textContent=tr(el.dataset.i18n));
  document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>el.placeholder=tr(el.dataset.i18nPlaceholder));
- const dict=UI_TRANSLATIONS[v]||{};
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ const walker=document.createTreeWalker(document.body,4);
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- nodes.forEach(node=>{const raw=node.nodeValue,trim=raw.trim();if(dict[trim])node.nodeValue=raw.replace(trim,dict[trim]);});
- document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(dict[el.placeholder])el.placeholder=dict[el.placeholder]});
+ nodes.forEach(node=>{
+  if(!originalPageText.has(node))originalPageText.set(node,node.nodeValue);
+  const original=originalPageText.get(node),trim=original.trim();
+  if(!trim)return;
+  const translated=v==="en"?original:(dict[trim]?original.replace(trim,dict[trim]):original);
+  if(node.nodeValue!==translated)node.nodeValue=translated;
+ });
+ document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{
+  if(!el.dataset.originalPlaceholder)el.dataset.originalPlaceholder=el.placeholder;
+  const original=el.dataset.originalPlaceholder;
+  el.placeholder=v==="en"?original:(dict[original]||original);
+ });
  try{localStorage.setItem("kb_lang",v)}catch(e){}
 }
 document.getElementById("language").addEventListener("change",e=>setLanguage(e.target.value));
