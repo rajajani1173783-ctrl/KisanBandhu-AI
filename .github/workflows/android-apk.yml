@@ -8,6 +8,7 @@ on:
       - 'capacitor.config.json'
       - '.github/workflows/android-apk.yml'
       - 'index.html'
+      - 'expanded-library.js'
       - 'app.webmanifest'
       - 'icon.svg'
       - 'sw.js'
@@ -33,7 +34,7 @@ jobs:
       - name: Prepare web assets
         run: |
           mkdir -p www
-          cp index.html app.webmanifest icon.svg sw.js www/
+          cp index.html expanded-library.js app.webmanifest icon.svg sw.js www/
       - name: Install Capacitor
         run: npm install
       - name: Generate Android project
