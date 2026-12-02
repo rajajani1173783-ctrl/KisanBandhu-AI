@@ -278,7 +278,29 @@ async function ask(){
  const out=document.getElementById("answer");
  if(!q){out.textContent=lang==="ur"?"براہ کرم اپنا سوال لکھیں۔":lang==="ks"?"مہربٲنی کٔرتھ سوال لیکھیو۔":"Please enter your farming question.";return}
  const endpoint=getAIEndpoint();
- if(!endpoint){out.textContent="The AI engine is ready to connect, but its secure server is not deployed yet. Deploy the Cloudflare Worker from the GitHub repository, add your API key as the OPENAI_API_KEY secret, then paste its HTTPS /chat URL above and save.";return}
+ if(!endpoint){
+  const ql=q.toLowerCase();
+  const crop=cropLibrary.find(x=>ql.includes(x.name.toLowerCase()));
+  if(crop){
+   const extra=cropDetailsFor(crop);
+   out.textContent=crop.name+" — "+crop.type+" guide\\n\\nSeason: "+crop.season+"\\n\\nCultivation: "+crop.guide+"\\n\\nFertilizer: "+extra.fert+"\\n\\nDiseases: "+extra.disease+"\\n\\nPests: "+extra.pest+"\\n\\nSeasonal plan: "+extra.calendar+"\\n\\nFor exact doses and treatments, confirm the current SKUAST-K / district advisory.";
+   return;
+  }
+  const topicMap=[
+   {keys:["prun","season","winter","dormant","spring"],id:"season"},
+   {keys:["new orchard","planting","pit","spacing","layout"],id:"establish"},
+   {keys:["hdp","high density","rootstock","trellis"],id:"hdp"},
+   {keys:["fertiliz","nutrition","soil","manure","nitrogen"],id:"nutrition"},
+   {keys:["disease","scab","mildew","rot","pest","insect","yellow leaf"],id:"diseases"},
+   {keys:["spray","pesticide","chemical"],id:"sprays"},
+   {keys:["water","irrigat","drip","tank","drought"],id:"waterwise"},
+   {keys:["harvest","storage","picking","maturity"],id:"harvest"}
+  ];
+  const match=topicMap.find(t=>t.keys.some(k=>ql.includes(k)));
+  if(match){const item=knowledgeData[match.id];out.textContent=item.title+"\\n\\n"+item.body+"\\n\\nFor farm-specific decisions, confirm with your local Horticulture Officer / KVK / SKUAST-K.";return;}
+  out.textContent="KisanBandhu's offline guide is available now. Try asking about apple, pear, cherry, potato, tomato, pruning, new orchard, HDP, fertilizer, scab, spray safety, irrigation or harvesting.\\n\\nThe live AI answering service still needs a deployed secure server and an API key; it is not connected yet.";
+  return;
+ }
  out.textContent=lang==="ur"?"آپ کے سوال کا جواب تیار ہو رہا ہے…":lang==="ks"?"تُہُند سوال جواب تیار گژھان چھُ…":"KisanBandhu AI is preparing your answer…";
  const buttons=document.querySelectorAll('#assistant button');buttons.forEach(b=>b.disabled=true);
  try{
