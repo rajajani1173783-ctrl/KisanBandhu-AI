@@ -537,4 +537,5 @@ window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;const sta
 async function installKisanBandhu(){const status=document.getElementById("installStatus");if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;status.textContent=choice.outcome==="accepted"?"Installation started. Look for KisanBandhu on your home screen.":"Installation was cancelled. You can install it later.";deferredInstallPrompt=null;return;}if(window.matchMedia("(display-mode: standalone)").matches){status.textContent="KisanBandhu is already running as an installed app.";return;}status.textContent="On Android Chrome: tap the ⋮ menu, then choose Install app or Add to Home screen. On iPhone Safari: tap Share, then Add to Home Screen."}
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(()=>{const status=document.getElementById("installStatus");if(status)status.textContent="App-ready: you can install KisanBandhu from the Install app button or browser menu.";}).catch(()=>{}));}
 </script>
+<script src="./expanded-library.js"></script>
 </body></html>
