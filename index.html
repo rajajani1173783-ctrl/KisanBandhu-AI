@@ -75,6 +75,50 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 <div class="grid" id="cropGrid"></div>
 <div id="cropDetail" class="panel hidden" aria-live="polite"></div>
 </section>
+\n
+<section class="panel" id="schemeCentre">
+<h2>🏛️ Government schemes & subsidy guide</h2>
+<p class="muted">Central and J&K programme information. Scheme availability, beneficiary limits, cost norms and subsidy release depend on the current approved action plan and department verification.</p>
+<div class="panel"><h3>Mission for Integrated Development of Horticulture (MIDH)</h3>
+<ul>
+<li>Supports eligible horticulture interventions including new orchards, high-density plantations, vegetable cultivation, protected cultivation, nurseries and post-harvest infrastructure.</li>
+<li>The 2025 operational guidelines provide component-specific cost norms and assistance. For specified new fruit orchards, the guideline indicates 50% assistance in NE/Himalayan States and other specified areas, subject to area limits, component and conditions.</li>
+<li>For specified hybrid vegetable cultivation, the guideline also provides a Himalayan-area assistance pattern, subject to the prescribed cost norm, area ceiling and eligibility.</li>
+<li>Drip irrigation may be supported through convergence with the applicable micro-irrigation programme and norms.</li>
+</ul>
+<p><b>Important:</b> These are not automatic cash entitlements. Obtain the current J&K district target, approved crop/component, technical specification and application window from the Horticulture/Agriculture office before purchasing material or starting work.</p>
+<a href="https://nhb.gov.in/writereaddata/085725055718MIDH%20Guidelines%20DO%20Letter%20%281%29.pdf" target="_blank" rel="noopener">Read MIDH Operational Guidelines 2025</a>
+</div>
+<div class="panel"><h3>Holistic Agriculture Development Programme (HADP), J&K</h3>
+<p>HADP projects and benefits are project-specific. Check the current project guidelines, eligibility, application status and approved beneficiary list through the official J&K portal.</p>
+<a href="https://hadp.jk.gov.in/" target="_blank" rel="noopener">Open official HADP portal</a>
+</div>
+<div class="panel"><h3>Where to verify before applying</h3>
+<ul>
+<li>District Chief Horticulture Officer / Horticulture Development Officer for orchard and horticulture components.</li>
+<li>District Agriculture Officer for field and vegetable crop components.</li>
+<li>SKUAST-K / KVK for technical crop package and diagnosis.</li>
+<li>Ask for a written checklist: eligibility, land records, approved estimate, quotation, inspection, geo-tagging, survival conditions, subsidy ceiling and payment stages.</li>
+</ul>
+<a href="https://skuastkashmir.ac.in/" target="_blank" rel="noopener">SKUAST-K official website</a><br>
+<a href="https://skuast-cms.osrskuast.net/public/advisories.php" target="_blank" rel="noopener">Latest SKUAST-K advisories</a>
+</div>
+<p class="small">The app does not guarantee subsidy approval or calculate a personal entitlement. Rates and components can change; confirm the latest circular with the implementing department.</p>
+</section>
+<section class="panel" id="photoDoctor">
+<h2>📷 Plant photo & symptom checker</h2>
+<p class="muted">Upload clear photographs to prepare a useful crop-health report for an Agriculture/Horticulture Officer. This version does not yet run AI image diagnosis.</p>
+<label for="plantPhoto"><b>Choose plant photograph</b></label>
+<input id="plantPhoto" type="file" accept="image/*" capture="environment">
+<img id="plantPreview" class="hidden" alt="Selected plant photograph" style="max-width:100%;max-height:320px;object-fit:contain;border-radius:12px">
+<label for="photoCrop">Crop name</label><input id="photoCrop" placeholder="e.g. apple, tomato, potato">
+<label for="photoPart">Affected part</label><select id="photoPart"><option>Leaves</option><option>Fruit</option><option>Stem / branch</option><option>Root / collar</option><option>Whole plant</option><option>Seedling</option></select>
+<label for="photoSymptoms">Describe symptoms and when they started</label><textarea id="photoSymptoms" rows="3" placeholder="e.g. brown spots on older leaves after rain; about 20% plants affected"></textarea>
+<label for="photoHistory">Recent spray / fertilizer / weather history (if known)</label><textarea id="photoHistory" rows="2" placeholder="Mention recent applications, rainfall or irrigation"></textarea>
+<div class="actions"><button type="button" onclick="makePhotoReport()">Prepare diagnosis report</button><button type="button" class="secondary" onclick="clearPhotoReport()">Clear</button></div>
+<div id="photoReport" class="panel hidden" aria-live="polite"></div>
+<p class="small">For better assessment, include one whole-plant photo, one close-up of symptoms and the underside of affected leaves. Do not spray solely on the basis of an unverified photo.</p>
+</section>
 \n<section class="panel" id="assistant"><h2>💬 <span data-i18n="assistant">Ask KisanBandhu</span></h2><p class="muted" data-i18n="prompt">Write your farming question. Example: Why are apple leaves turning yellow?</p>
 <textarea id="question" rows="3" data-i18n-placeholder="placeholder" placeholder="Type your farming question..."></textarea><div class="actions"><button onclick="ask()" data-i18n="send">Get guidance</button><button class="secondary" onclick="clearAnswer()" data-i18n="clear">Clear</button></div><div id="answer" aria-live="polite" data-i18n="answerDefault">Your farming guidance will appear here.</div><p class="small" data-i18n="disclaimer">Guidance is general and rule-based, not a diagnosis. Confirm pesticide and fertilizer use with your local agriculture/horticulture officer and product label.</p></section>
 <section class="panel hidden" id="registration"><h2 data-i18n="regTitle">Farmer details</h2><form id="farmerForm"><label data-i18n="farmerName">Your name</label><input id="farmerName" required maxlength="80"><label data-i18n="village">Village / area</label><input id="village" maxlength="100"><label data-i18n="cropType">Main crop / orchard</label><input id="cropType" maxlength="100"><label data-i18n="area">Land area (kanal, optional)</label><input id="area" type="number" min="0" step="0.1"><div class="actions"><button type="submit" data-i18n="save">Save details</button><button type="button" class="secondary" onclick="hideRegistration()" data-i18n="close">Close</button></div></form><div id="saved" class="small" aria-live="polite"></div></section>
@@ -172,9 +216,49 @@ function renderCropLibrary(){
 function showCropDetail(index){
  const x=cropLibrary[index];if(!x)return;
  const d=document.getElementById("cropDetail");d.classList.remove("hidden");
- d.innerHTML="<h3>"+x.name+" — "+(x.type==="fruit"?"Fruit guide":"Vegetable guide")+"</h3><p><b>Season / growing context:</b> "+x.season+"</p><p><b>Practical cultivation notes:</b> "+x.guide+"</p><p class='small'>This is a general introductory guide, not a crop-specific prescription. Confirm variety, sowing/planting dates, spacing, fertilizer rates and plant-protection measures with the current local Agriculture/Horticulture Department or SKUAST-K advisory.</p>";
+ const extra=cropDetailsFor(x);
+ d.innerHTML="<h3>"+escapeHTML(x.name)+" — "+(x.type==="fruit"?"Fruit guide":"Vegetable guide")+"</h3><p><b>Season / growing context:</b> "+escapeHTML(x.season)+"</p><p><b>Practical cultivation:</b> "+escapeHTML(x.guide)+"</p><h4>Fertilizer & nutrition</h4><p>"+escapeHTML(extra.fert)+"</p><h4>Common diseases to watch</h4><p>"+escapeHTML(extra.disease)+"</p><h4>Common pests to monitor</h4><p>"+escapeHTML(extra.pest)+"</p><h4>Seasonal work plan</h4><p>"+escapeHTML(extra.calendar)+"</p><p class='small'>General guidance only. Confirm exact fertilizer doses, spacing, sowing dates and plant-protection actions with the current local package of practices and district advisory.</p>";
  d.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
+\n
+const cropExtra = {
+apple:{fert:"Base nutrient planning on soil and leaf analysis, tree age, rootstock, crop load and the current SKUAST-K apple package. Split timing and placement should follow the local recommendation; avoid excess nitrogen and keep fertilizer away from the trunk.",disease:"Watch for apple scab, powdery mildew, cankers, collar/root problems and fruit rots. Record affected leaves, shoots and fruit and check recent weather.",pest:"Monitor aphids, mites, leaf rollers, borers and fruit-feeding pests. Use field scouting and traps only as part of an integrated management plan.",calendar:"Dormant: orchard sanitation and planned pruning. Bud break/flowering: monitor growth stages and pollinators. Fruit development: moisture, canopy and pest checks. Harvest: maturity checks, careful picking and storage hygiene."},
+stone:{fert:"Use soil test and crop age to plan nutrients. Avoid high nitrogen that causes excessive vegetative growth; adjust inputs to crop load and local recommendations.",disease:"Monitor brown rot, leaf curl, shot-hole symptoms, cankers and fruit rots. Remove mummified fruit and improve airflow where suitable.",pest:"Scout for aphids, borers, mites and fruit pests; confirm the pest before any treatment.",calendar:"Dormant: pruning and sanitation as appropriate. Spring: frost and bloom monitoring. Summer: canopy, moisture and fruit checks. Harvest: gentle picking and sorting."},
+vegetable:{fert:"Start with a soil test and crop-specific package of practices. Incorporate only well-decomposed organic matter. Match nitrogen, phosphorus and potassium to crop stage; avoid blanket doses, especially excess nitrogen in leafy and fruiting crops.",disease:"Check for damping-off, wilts, leaf spots, blights, mildews, rots and virus-like symptoms. Rotate crop families, use healthy seed/seedlings, maintain drainage and remove badly affected material where advised.",pest:"Regularly inspect leaf undersides and growing points for aphids, whiteflies, thrips, mites, caterpillars, borers and beetles. Use nets, sanitation, rotation and other locally recommended IPM measures.",calendar:"Before sowing: field preparation, rotation and healthy seed. Nursery/establishment: protect seedlings and transplant carefully. Growth/flowering: steady moisture and scouting. Harvest: pick at the correct stage and maintain hygiene."},
+default:{fert:"Test soil before selecting fertilizer. Follow a crop-, variety-, stage- and location-specific recommendation. Do not use a universal dose; consider crop age, expected yield, irrigation and previous applications.",disease:"Inspect the whole plant and affected parts. Compare healthy and affected plants, note recent weather and avoid assuming every yellowing or spot is a disease.",pest:"Scout regularly, identify the pest and its life stage, conserve beneficial insects and use integrated pest management. Confirm any control measure with a current local advisory.",calendar:"Plan land preparation and planting for the local season; monitor establishment, moisture, weeds, nutrition and pests through crop growth; harvest at crop-specific maturity."}
+};
+function cropDetailsFor(x){
+ const n=x.name.toLowerCase();
+ if(["apple"].includes(n))return cropExtra.apple;
+ if(["pear","peach","plum","cherry","apricot","almond"].includes(n))return cropExtra.stone;
+ if(x.type==="vegetable")return cropExtra.vegetable;
+ return cropExtra.default;
+}
+function makePhotoReport(){
+ const crop=document.getElementById("photoCrop").value.trim()||"Not specified";
+ const part=document.getElementById("photoPart").value;
+ const symptoms=document.getElementById("photoSymptoms").value.trim()||"Not described";
+ const history=document.getElementById("photoHistory").value.trim()||"Not provided";
+ const file=document.getElementById("plantPhoto").files[0];
+ const report=document.getElementById("photoReport");
+ report.classList.remove("hidden");
+ report.innerHTML="<h3>Crop-health report</h3><p><b>Crop:</b> "+escapeHTML(crop)+"</p><p><b>Affected part:</b> "+escapeHTML(part)+"</p><p><b>Symptoms:</b> "+escapeHTML(symptoms)+"</p><p><b>Recent history:</b> "+escapeHTML(history)+"</p><p><b>Photo:</b> "+(file?escapeHTML(file.name):"No photo selected")+"</p><h4>Recommended next checks</h4><ul><li>Photograph the whole plant and close-up symptoms in natural light.</li><li>Check both sides of leaves and inspect nearby healthy plants for comparison.</li><li>Record how many plants or trees are affected and whether symptoms are spreading.</li><li>Take this report and original photograph to your local Agriculture/Horticulture Officer or KVK for confirmation.</li></ul><p class='small'>This is a structured observation report, not an AI diagnosis or pesticide prescription.</p>";
+}
+function clearPhotoReport(){
+ document.getElementById("plantPhoto").value="";
+ document.getElementById("plantPreview").classList.add("hidden");
+ document.getElementById("photoCrop").value="";
+ document.getElementById("photoSymptoms").value="";
+ document.getElementById("photoHistory").value="";
+ document.getElementById("photoReport").classList.add("hidden");
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+document.getElementById("plantPhoto").addEventListener("change",function(){
+ const file=this.files&&this.files[0],img=document.getElementById("plantPreview");
+ if(!file){img.classList.add("hidden");return;}
+ if(!file.type.startsWith("image/")){this.value="";img.classList.add("hidden");return;}
+ const reader=new FileReader();reader.onload=()=>{img.src=reader.result;img.classList.remove("hidden");};reader.readAsDataURL(file);
+});
 \nfunction quick(topic){document.getElementById("question").value=topic==="apple"?"How should I care for my apple orchard?":topic==="disease"?"My crop has disease symptoms. What should I check?":topic==="water"?"How should I manage irrigation?":topic==="weather"?"What weather precautions should farmers take?":"How can I improve soil health?";document.getElementById("assistant").scrollIntoView({behavior:"smooth"});ask()}
 function ask(){const q=document.getElementById("question").value.trim();const out=document.getElementById("answer");if(!q){out.textContent=lang==="ur"?"براہ کرم اپنا سوال لکھیں۔":lang==="ks"?"مہربٲنی کٔرتھ سوال لیکھیو۔":"Please enter your farming question.";return}
 const s=q.toLowerCase();let key="";
