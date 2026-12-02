@@ -1,0 +1,69 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KisanBandhu AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f8f3;color:#183629}
+header{background:#176b4d;color:white;padding:22px 18px;border-radius:0 0 22px 22px}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0}
+main{padding:18px;max-width:650px;margin:auto}
+.welcome{background:white;padding:20px;border-radius:18px;margin:16px 0}
+h2{font-size:21px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:17px 12px;border-radius:16px;text-align:center;box-shadow:0 2px 8px #0000000d}
+.card span{font-size:30px}
+.card h3{font-size:15px;margin:9px 0 4px}
+.card p{font-size:12px;color:#64766b;margin:0}
+button{background:#176b4d;color:white;border:0;border-radius:10px;padding:12px 16px;font-size:15px}
+.chat{background:white;padding:16px;border-radius:16px;margin-top:18px}
+input{width:100%;padding:13px;border:1px solid #ccd9ce;border-radius:10px;margin:8px 0}
+#answer{white-space:pre-wrap;line-height:1.5;font-size:14px}
+footer{text-align:center;color:#718075;font-size:12px;padding:25px}
+</style>
+</head>
+<body>
+<header>
+<h1>🌱 KisanBandhu AI</h1>
+<p>Your Intelligent Farming Companion</p>
+</header>
+<main>
+<section class="welcome">
+<h2>Assalamu Alaikum, Farmer!</h2>
+<p>Welcome to your smart agriculture assistant. Get guidance for your crops, orchards and farming activities.</p>
+<button onclick="document.getElementById('question').focus()">Ask AI Assistant</button>
+</section>
+
+<h2>Explore Services</h2>
+<div class="grid">
+<div class="card"><span>🍎</span><h3>Apple Orchards</h3><p>Orchard care and management</p></div>
+<div class="card"><span>🌿</span><h3>Crop Health</h3><p>Plant health guidance</p></div>
+<div class="card"><span>💧</span><h3>Irrigation</h3><p>Water management</p></div>
+<div class="card"><span>🌦️</span><h3>Weather</h3><p>Weather-based farming tips</p></div>
+<div class="card"><span>📷</span><h3>Disease Analysis</h3><p>Future image analysis feature</p></div>
+<div class="card"><span>📄</span><h3>PDF Assistant</h3><p>Ask questions about documents</p></div>
+</div>
+
+<section class="chat">
+<h2>💬 Ask KisanBandhu</h2>
+<p>Try a farming question:</p>
+<input id="question" placeholder="Example: How do I care for apple trees?">
+<button onclick="ask()">Send Question</button>
+<p id="answer">Your demo response will appear here.</p>
+</section>
+</main>
+<footer>© 2026 KisanBandhu AI · Built for Farmers</footer>
+<script>
+function ask(){
+const q=document.getElementById('question').value.trim();
+const a=document.getElementById('answer');
+if(!q){a.textContent='Please enter your farming question.';return;}
+a.textContent='Thank you for your question: "'+q+'"\n\nThis is the first demo version. We will connect the real AI farming assistant in a later development step.';
+}
+</script>
+</body>
+</html>
