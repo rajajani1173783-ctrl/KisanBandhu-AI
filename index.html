@@ -31,7 +31,7 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 </head>
 <body>
 <header><div class="top"><div><div class="brand" data-i18n="title">🌱 KisanBandhu AI</div><div class="zs-logo" aria-label="ZS logo">ZS</div><p class="tag" data-i18n="tagline">Your smart farming companion</p></div>
-<label><span class="small" style="color:#fff" data-i18n="language">Language</span><br><select id="language" aria-label="Select language" onchange="setLanguage(this.value)"><option value="en">English</option><option value="ur">اردو</option><option value="ks">کٲشُر</option></select></label></div></header>
+<label><span class="small" style="color:#fff" data-i18n="language">Language</span><br><select id="language" aria-label="Select language" onchange="window.setLanguage(this.value)"><option value="en">English</option><option value="ur">اردو</option><option value="ks">کٲشُر</option></select><span id="languageStatus" class="small" style="display:block;color:#fff;min-height:16px"></span></label></div></header>
 <main>
 <section class="creator" aria-label="App creator"><div id="creatorFallback" class="creator-photo creator-fallback" aria-hidden="true">ZS</div><img id="creatorPhoto" class="creator-photo hidden" src="creator.jpg" alt="Photograph of Zulkarnane Sajad" onload="this.classList.remove('hidden');document.getElementById('creatorFallback').classList.add('hidden')" onerror="this.classList.add('hidden')"><div><h2>Created by Zulkarnane Sajad</h2><p>Founder &amp; Creator of KisanBandhu AI</p><p>Building practical digital support for farmers of Jammu &amp; Kashmir.</p></div></section>
 <section class="welcome"><h2 data-i18n="hello">Assalamu Alaikum, Farmer!</h2><p class="muted" data-i18n="intro">Practical guidance for crops, apple orchards, irrigation and common plant problems.</p><button onclick="document.getElementById('question').focus()" data-i18n="askNow">Ask the farming assistant</button></section>
@@ -181,6 +181,8 @@ function setLanguage(v){
   el.placeholder=v==="en"?original:(dict[original]||original);
  });
  try{localStorage.setItem("kb_lang",v)}catch(e){}
+ const languageStatus=document.getElementById("languageStatus");
+ if(languageStatus)languageStatus.textContent=v==="ur"?"اردو منتخب ہے":v==="ks"?"کٲشُر ژٲرِتھ":"English selected";
 }
 window.setLanguage=setLanguage;
 document.getElementById("language").addEventListener("change",e=>setLanguage(e.target.value));
