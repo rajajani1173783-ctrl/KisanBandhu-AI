@@ -89,7 +89,7 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 <div class="grid" id="cropGrid"></div>
 <div id="cropDetail" class="panel hidden" aria-live="polite"></div>
 </section>
-\n
+
 <section class="panel" id="schemeCentre">
 <h2>🏛️ Government schemes & subsidy guide</h2>
 <p class="muted">Central and J&K programme information. Scheme availability, beneficiary limits, cost norms and subsidy release depend on the current approved action plan and department verification.</p>
@@ -253,7 +253,7 @@ function showCropDetail(index){
  d.innerHTML="<h3>"+escapeHTML(x.name)+" — "+(x.type==="fruit"?"Fruit guide":"Vegetable guide")+"</h3><p><b>Season / growing context:</b> "+escapeHTML(x.season)+"</p><p><b>Practical cultivation:</b> "+escapeHTML(x.guide)+"</p><h4>Fertilizer & nutrition</h4><p>"+escapeHTML(extra.fert)+"</p><h4>Common diseases to watch</h4><p>"+escapeHTML(extra.disease)+"</p><h4>Common pests to monitor</h4><p>"+escapeHTML(extra.pest)+"</p><h4>Seasonal work plan</h4><p>"+escapeHTML(extra.calendar)+"</p><p class='small'>General guidance only. Confirm exact fertilizer doses, spacing, sowing dates and plant-protection actions with the current local package of practices and district advisory.</p>";
  d.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-\n
+
 const cropExtra = {
 apple:{fert:"Base nutrient planning on soil and leaf analysis, tree age, rootstock, crop load and the current SKUAST-K apple package. Split timing and placement should follow the local recommendation; avoid excess nitrogen and keep fertilizer away from the trunk.",disease:"Watch for apple scab, powdery mildew, cankers, collar/root problems and fruit rots. Record affected leaves, shoots and fruit and check recent weather.",pest:"Monitor aphids, mites, leaf rollers, borers and fruit-feeding pests. Use field scouting and traps only as part of an integrated management plan.",calendar:"Dormant: orchard sanitation and planned pruning. Bud break/flowering: monitor growth stages and pollinators. Fruit development: moisture, canopy and pest checks. Harvest: maturity checks, careful picking and storage hygiene."},
 stone:{fert:"Use soil test and crop age to plan nutrients. Avoid high nitrogen that causes excessive vegetative growth; adjust inputs to crop load and local recommendations.",disease:"Monitor brown rot, leaf curl, shot-hole symptoms, cankers and fruit rots. Remove mummified fruit and improve airflow where suitable.",pest:"Scout for aphids, borers, mites and fruit pests; confirm the pest before any treatment.",calendar:"Dormant: pruning and sanitation as appropriate. Spring: frost and bloom monitoring. Summer: canopy, moisture and fruit checks. Harvest: gentle picking and sorting."},
@@ -385,6 +385,9 @@ function clearAnswer(){document.getElementById("question").value="";document.get
 function showRegistration(){document.getElementById("registration").classList.remove("hidden");document.getElementById("registration").scrollIntoView({behavior:"smooth"})}
 function hideRegistration(){document.getElementById("registration").classList.add("hidden")}
 document.getElementById("farmerForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("farmerName").value.trim();if(!name){document.getElementById("saved").textContent=tr("needName");return}const data={name,village:document.getElementById("village").value.trim(),crop:document.getElementById("cropType").value.trim(),area:document.getElementById("area").value};try{localStorage.setItem("kb_farmer",JSON.stringify(data));document.getElementById("saved").textContent=tr("saved")}catch(err){document.getElementById("saved").textContent="Could not save on this device."}});
-renderCropLibrary();\ntry{loadWeather();}catch(e){}\ntry{document.getElementById("aiEndpoint").value=getAIEndpoint();}catch(e){}\ntry{const savedLang=localStorage.getItem("kb_lang")||"en";document.getElementById("language").value=savedLang;setLanguage(savedLang);const f=JSON.parse(localStorage.getItem("kb_farmer")||"null");if(f){document.getElementById("farmerName").value=f.name||"";document.getElementById("village").value=f.village||"";document.getElementById("cropType").value=f.crop||"";document.getElementById("area").value=f.area||""}}catch(e){setLanguage("en")}
+renderCropLibrary();
+try{loadWeather();}catch(e){}
+try{document.getElementById("aiEndpoint").value=getAIEndpoint();}catch(e){}
+try{const savedLang=localStorage.getItem("kb_lang")||"en";document.getElementById("language").value=savedLang;setLanguage(savedLang);const f=JSON.parse(localStorage.getItem("kb_farmer")||"null");if(f){document.getElementById("farmerName").value=f.name||"";document.getElementById("village").value=f.village||"";document.getElementById("cropType").value=f.crop||"";document.getElementById("area").value=f.area||""}}catch(e){setLanguage("en")}
 </script>
 </body></html>
