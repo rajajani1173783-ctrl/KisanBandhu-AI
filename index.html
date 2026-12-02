@@ -27,7 +27,7 @@ input,textarea{width:100%;padding:12px;border:1px solid #ccd9ce;border-radius:10
 footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 [dir=rtl] body{text-align:right}[dir=rtl] .card{text-align:center}[dir=rtl] .top{flex-direction:row-reverse}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.crop-card{overflow:hidden;text-align:center;padding:0 0 12px}.crop-thumb{display:block;width:100%;height:130px;object-fit:cover;background:#eef3e8}.crop-emoji{display:block;font-size:25px;margin:8px 0 2px}.crop-card h3,.crop-card p{margin-left:10px;margin-right:10px}.crop-detail-photo{position:relative;margin:0 0 14px}.crop-detail-photo img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px}.crop-detail-photo span{display:block;font-size:26px;margin-top:6px}</style>
+.crop-card{overflow:hidden;text-align:center;padding:0 0 12px}.crop-thumb{display:block;width:100%;height:130px;object-fit:cover;background:#eef3e8}.crop-emoji{display:block;font-size:25px;margin:8px 0 2px}.crop-card h3,.crop-card p{margin-left:10px;margin-right:10px}.crop-detail-photo{position:relative;margin:0 0 14px}.crop-detail-photo img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px}.crop-detail-photo span{display:block;font-size:26px;margin-top:6px}.spray-record{background:#f7fbf7;border:1px solid #dce9df;border-radius:12px;padding:14px;margin:10px 0}.spray-dose{font-weight:700;color:#145b3e}.spray-warning{background:#fff7e7;border:1px solid #f0d69a;padding:12px;border-radius:10px;font-size:13px}.spray-meta{font-size:12px;color:#65766a}</style>
 </head>
 <body>
 <header><div class="top"><div><div class="brand" data-i18n="title">🌱 KisanBandhu AI</div><div class="zs-logo" aria-label="ZS logo">ZS</div><p class="tag" data-i18n="tagline">Your smart farming companion</p></div>
@@ -90,6 +90,24 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 <div id="cropDetail" class="panel hidden" aria-live="polite"></div>
 </section>
 
+<section class="panel" id="sprayGuide">
+<h2>🧴 SKUAST Spray Schedule & Pest/Disease Guide</h2>
+<p class="muted">Search crop, disease or insect. The guide separates documented university advice from items whose current dose still needs verification.</p>
+<div class="spray-warning"><b>Safety first:</b> This is an information guide, not an automatic spray prescription. Use a pesticide only if the exact crop, pest/disease and formulation are currently registered on the product label in India. Follow label dose, protective equipment, re-entry interval and pre-harvest interval (PHI). Never mix products unless the label and current SKUAST advisory explicitly allow it. Avoid spraying during bloom and protect pollinators.</div>
+<label for="spraySearch"><b>Search crop / disease / pest</b></label>
+<input id="spraySearch" type="search" placeholder="e.g. apple scab, cabbage aphid, tomato..." oninput="renderSprayGuide()">
+<label for="sprayType"><b>Crop group</b></label>
+<select id="sprayType" style="width:100%;margin:7px 0 12px" onchange="renderSprayGuide()"><option value="all">All fruits & vegetables</option><option value="fruit">Fruits</option><option value="vegetable">Vegetables</option></select>
+<div id="sprayResults" aria-live="polite"></div>
+<h3>Official reference documents</h3>
+<ul>
+<li><a href="https://skuastkashmir.ac.in/frmPDF.aspx?FN=No-10721-32+16032026.pdf" target="_blank" rel="noopener">SKUAST-K Directorate of Research memo: Integrated Apple Orchard Management Guide 2026 (schedule enclosed)</a></li>
+<li><a href="https://skuastkashmir.ac.in/frmPDF.aspx?FN=GKMS_English_Kashmir-06-05-2025-Sf.pdf" target="_blank" rel="noopener">SKUAST-K horticultural crop advisory, May 2025</a></li>
+<li><a href="https://skuastkashmir.ac.in/frmPDF.aspx?FN=GKMS_English_Kashmir-16-08-2024-Sf.pdf" target="_blank" rel="noopener">SKUAST-K crop advisory, August 2024</a></li>
+<li><a href="https://skuastjammu.ac.in/publications.php" target="_blank" rel="noopener">SKUAST-Jammu package of practices publications</a></li>
+</ul>
+<p class="small">Some older advisories contain pesticide actives that may have changed in registration or label permissions. They are not reproduced here as current insecticide prescriptions. Exact current dose data will be added only after checking the current SKUAST document and Indian label registration.</p>
+</section>
 <section class="panel" id="schemeCentre">
 <h2>🏛️ Government schemes & subsidy guide</h2>
 <p class="muted">Central and J&K programme information. Scheme availability, beneficiary limits, cost norms and subsidy release depend on the current approved action plan and department verification.</p>
@@ -280,7 +298,26 @@ function showCropDetail(index){
  d.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 
-const cropExtra = {
+
+// Starter records transcribed from official SKUAST-K advisory material.
+// Older dated advice is explicitly marked; it must not override today's label or advisory.
+const sprayRecords=[
+{crop:"Apple",group:"fruit",target:"Apple scab / Alternaria leaf blotch",kind:"Fungal disease",stage:"Fruit Development IV (advisory stage)",dose:"Zineb 68% + Hexaconazole 4% 72 WP @ 100 g / 100 L water; OR Hexaconazole 5 EC @ 50 ml / 100 L; OR Myclobutanil 10 WP @ 70 g / 100 L; OR Metiram 55% + Pyraclostrobin 5% 60 WG @ 100 g / 100 L.",date:"SKUAST-K advisory, August 2024",status:"Historical university advisory — verify current registration and label before use.",source:"https://skuastkashmir.ac.in/frmPDF.aspx?FN=GKMS_English_Kashmir-16-08-2024-Sf.pdf"},
+{crop:"Apple",group:"fruit",target:"Marssonina leaf blotch / sooty blotch / flyspeck",kind:"Fungal disease",stage:"Fruit Development IV",dose:"Mancozeb 75 WP @ 300 g / 100 L; OR Ziram 27 SC @ 600 ml / 100 L; OR Propineb 70 WP @ 300 g / 100 L; OR Ziram 80 WP @ 200 g / 100 L; OR Metiram 70 WG @ 300 g / 100 L.",date:"SKUAST-K advisory, August 2024",status:"Historical university advisory — verify current registration, formulation and pre-harvest interval.",source:"https://skuastkashmir.ac.in/frmPDF.aspx?FN=GKMS_English_Kashmir-16-08-2024-Sf.pdf"},
+{crop:"Apple",group:"fruit",target:"Apple scab — green tip",kind:"Fungal disease",stage:"Green tip",dose:"Mancozeb 75 WP @ 300 g / 100 L; OR Captan 50 WP @ 300 g / 100 L; OR Zineb 75 WP @ 300 g / 100 L; OR Propineb 70 WP @ 300 g / 100 L; OR Metiram 70 WG @ 300 g / 100 L.",date:"SKUAST-K horticultural advisory, May 2025",status:"University advisory reference; check current 2026 schedule and product label before use.",source:"https://skuastkashmir.ac.in/frmPDF.aspx?FN=GKMS_English_Kashmir-06-05-2025-Sf.pdf"},
+{crop:"Cole crops (cabbage, cauliflower, knol-khol)",group:"vegetable",target:"Diamondback moth / cabbage butterfly",kind:"Insect pest",stage:"Scout crop; collect egg masses and larvae first",dose:"No current insecticide dose shown in this app. Use hand collection, destroy infested plant parts where appropriate, crop sanitation and seek the latest crop-specific SKUAST/KVK advice before any chemical treatment.",date:"IPM-first guidance",status:"No verified current chemical dose published in this starter guide.",source:"https://skuastkashmir.ac.in/"},
+{crop:"Cole crops (cabbage, cauliflower, knol-khol)",group:"vegetable",target:"Cabbage aphid",kind:"Insect pest",stage:"Monitor colonies and beneficial insects",dose:"No current insecticide dose shown in this app. Monitor regularly, conserve natural enemies and confirm the pest and crop stage with KVK/Horticulture staff before treatment.",date:"IPM-first guidance",status:"No verified current chemical dose published in this starter guide.",source:"https://skuastkashmir.ac.in/"},
+{crop:"Tomato",group:"vegetable",target:"Fruit borer",kind:"Insect pest",stage:"Flowering and fruiting; inspect fruits and shoots",dose:"Remove and destroy infested fruits and crop residues; use locally recommended pheromone monitoring. No current chemical dose shown until label and current SKUAST recommendation are verified.",date:"IPM-first guidance",status:"No verified current chemical dose published in this starter guide.",source:"https://skuastkashmir.ac.in/"},
+{crop:"Brinjal",group:"vegetable",target:"Shoot and fruit borer",kind:"Insect pest",stage:"Regularly inspect tender shoots and fruits",dose:"Remove and destroy infested shoots/fruits and crop residues. No current chemical dose shown until label and current SKUAST recommendation are verified.",date:"IPM-first guidance",status:"No verified current chemical dose published in this starter guide.",source:"https://skuastkashmir.ac.in/"}
+];
+function renderSprayGuide(){
+ const q=(document.getElementById("spraySearch").value||"").toLowerCase().trim(),group=document.getElementById("sprayType").value;
+ const rows=sprayRecords.filter(r=>(group==="all"||r.group===group)&&(!q||[r.crop,r.target,r.kind,r.stage].join(" ").toLowerCase().includes(q)));
+ const el=document.getElementById("sprayResults");
+ if(!rows.length){el.innerHTML="<p class='muted'>No verified entry matches this search yet. Try the crop name or consult the official SKUAST links below.</p>";return;}
+ el.innerHTML=rows.map(r=>"<article class='spray-record'><h3>"+escapeHTML(r.crop)+" — "+escapeHTML(r.target)+"</h3><p><b>Type:</b> "+escapeHTML(r.kind)+" · <b>Stage:</b> "+escapeHTML(r.stage)+"</p><p class='spray-dose'>"+escapeHTML(r.dose)+"</p><p class='spray-meta'>Source date: "+escapeHTML(r.date)+"</p><p class='small'>"+escapeHTML(r.status)+"</p><a href='"+r.source+"' target='_blank' rel='noopener'>Open university reference</a></article>").join("");
+}
+\nconst cropExtra = {
 apple:{fert:"Base nutrient planning on soil and leaf analysis, tree age, rootstock, crop load and the current SKUAST-K apple package. Split timing and placement should follow the local recommendation; avoid excess nitrogen and keep fertilizer away from the trunk.",disease:"Watch for apple scab, powdery mildew, cankers, collar/root problems and fruit rots. Record affected leaves, shoots and fruit and check recent weather.",pest:"Monitor aphids, mites, leaf rollers, borers and fruit-feeding pests. Use field scouting and traps only as part of an integrated management plan.",calendar:"Dormant: orchard sanitation and planned pruning. Bud break/flowering: monitor growth stages and pollinators. Fruit development: moisture, canopy and pest checks. Harvest: maturity checks, careful picking and storage hygiene."},
 stone:{fert:"Use soil test and crop age to plan nutrients. Avoid high nitrogen that causes excessive vegetative growth; adjust inputs to crop load and local recommendations.",disease:"Monitor brown rot, leaf curl, shot-hole symptoms, cankers and fruit rots. Remove mummified fruit and improve airflow where suitable.",pest:"Scout for aphids, borers, mites and fruit pests; confirm the pest before any treatment.",calendar:"Dormant: pruning and sanitation as appropriate. Spring: frost and bloom monitoring. Summer: canopy, moisture and fruit checks. Harvest: gentle picking and sorting."},
 vegetable:{fert:"Start with a soil test and crop-specific package of practices. Incorporate only well-decomposed organic matter. Match nitrogen, phosphorus and potassium to crop stage; avoid blanket doses, especially excess nitrogen in leafy and fruiting crops.",disease:"Check for damping-off, wilts, leaf spots, blights, mildews, rots and virus-like symptoms. Rotate crop families, use healthy seed/seedlings, maintain drainage and remove badly affected material where advised.",pest:"Regularly inspect leaf undersides and growing points for aphids, whiteflies, thrips, mites, caterpillars, borers and beetles. Use nets, sanitation, rotation and other locally recommended IPM measures.",calendar:"Before sowing: field preparation, rotation and healthy seed. Nursery/establishment: protect seedlings and transplant carefully. Growth/flowering: steady moisture and scouting. Harvest: pick at the correct stage and maintain hygiene."},
