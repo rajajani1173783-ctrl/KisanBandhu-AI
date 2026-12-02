@@ -292,7 +292,7 @@ document.getElementById("plantPhoto").addEventListener("change",function(){
  if(!file.type.startsWith("image/")){this.value="";img.classList.add("hidden");return;}
  const reader=new FileReader();reader.onload=()=>{img.src=reader.result;img.classList.remove("hidden");};reader.readAsDataURL(file);
 });
-\nconst weatherPlaces={"34.1667,74.5667":"Pattan","34.2000,74.3500":"Baramulla","34.3000,74.4700":"Sopore","34.0700,74.8300":"Srinagar","33.5900,75.1600":"Qazigund"};
+const weatherPlaces={"34.1667,74.5667":"Pattan","34.2000,74.3500":"Baramulla","34.3000,74.4700":"Sopore","34.0700,74.8300":"Srinagar","33.5900,75.1600":"Qazigund"};
 function weatherDescription(code){
  const m={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Heavy drizzle",56:"Freezing drizzle",57:"Heavy freezing drizzle",61:"Slight rain",63:"Moderate rain",65:"Heavy rain",66:"Freezing rain",67:"Heavy freezing rain",71:"Slight snow",73:"Moderate snow",75:"Heavy snow",77:"Snow grains",80:"Rain showers",81:"Moderate showers",82:"Heavy showers",85:"Snow showers",86:"Heavy snow showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Severe thunderstorm with hail"};
  return m[code]||"Conditions unavailable";
