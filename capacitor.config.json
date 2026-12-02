@@ -1,0 +1,10 @@
+{
+  "appId": "com.kissanbandhu.ai",
+  "appName": "KisanBandhu AI",
+  "webDir": "www",
+  "server": {
+    "url": "https://rajajani1173783-ctrl.github.io/KisanBandhu-AI/",
+    "cleartext": false,
+    "androidScheme": "https"
+  }
+}
