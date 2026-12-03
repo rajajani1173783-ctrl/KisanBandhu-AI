@@ -964,7 +964,31 @@ kbRemRender();kbOfflineCheck();
 document.addEventListener("DOMContentLoaded",()=>{try{kbFertCalc();}catch(e){console.error(e);}});
 ["kbFA","kbFUnit","kbFN","kbFP","kbFK","kbFPhos","kbFNSource","kbFKSource","kbFCustomP","kbFCustomN","kbFCustomK"].forEach(id=>{const node=document.getElementById(id);if(node)node.addEventListener("input",kbFertCalc);if(node)node.addEventListener("change",kbFertCalc);});
 </script>
-
+<script>
+(function(){
+ function startCropLibrary(){
+  const grid=document.getElementById("cropGrid");
+  const search=document.getElementById("cropSearch");
+  const category=document.getElementById("cropCategory");
+  if(!grid||!search||!category)return;
+  try{
+   if(typeof window.renderCropLibrary!=="function"){
+    grid.innerHTML='<p class="muted">Crop library script did not initialize. Please refresh this page.</p>';
+    return;
+   }
+   search.addEventListener("input",window.renderCropLibrary);
+   category.addEventListener("change",window.renderCropLibrary);
+   window.renderCropLibrary();
+   if(!grid.children.length)grid.innerHTML='<p class="muted">No crops are available. Please refresh and try again.</p>';
+  }catch(error){
+   console.error("KisanBandhu crop library error:",error);
+   grid.innerHTML='<p class="muted">Crop library could not load: '+String(error&&error.message||error).replace(/[<>&"]/g," ")+'</p>';
+  }
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",startCropLibrary);
+ else startCropLibrary();
+})();
+</script>
 
 
 <script type="module">
