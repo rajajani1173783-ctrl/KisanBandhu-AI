@@ -3,7 +3,7 @@
   "appName": "KisanBandhu AI",
   "webDir": "www",
   "server": {
-    "url": "https://rajajani1173783-ctrl.github.io/KisanBandhu-AI/",
+    "url": "https://kisanbandhuai-nine.vercel.app/",
     "cleartext": false,
     "androidScheme": "https"
   }
