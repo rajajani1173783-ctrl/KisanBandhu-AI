@@ -31,8 +31,7 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 [dir=rtl] body{text-align:right}[dir=rtl] .card{text-align:center}[dir=rtl] .top{flex-direction:row-reverse}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .crop-card{overflow:hidden;text-align:center;padding:0 0 12px}.crop-thumb{display:block;width:100%;height:130px;object-fit:cover;background:#eef3e8}.crop-emoji{display:block;font-size:25px;margin:8px 0 2px}.crop-card h3,.crop-card p{margin-left:10px;margin-right:10px}.crop-detail-photo{position:relative;margin:0 0 14px}.crop-detail-photo img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px}.crop-detail-photo span{display:block;font-size:26px;margin-top:6px}.spray-record{background:#f7fbf7;border:1px solid #dce9df;border-radius:12px;padding:14px;margin:10px 0}.spray-dose{font-weight:700;color:#145b3e}.spray-warning{background:#fff7e7;border:1px solid #f0d69a;padding:12px;border-radius:10px;font-size:13px}.spray-meta{font-size:12px;color:#65766a}
-/* Online whole-page translation support */
-.goog-te-banner-frame.skiptranslate{display:none!important}body{top:0!important}.goog-tooltip,.goog-tooltip:hover{display:none!important}#google_translate_element{position:fixed;left:-10000px;top:-10000px;width:1px;height:1px;overflow:hidden}
+
 </style>
 </head>
 <body>
@@ -196,32 +195,17 @@ ks:{
 };
 let lang="en";
 function tr(k){return (T[lang]&&T[lang][k])||T.en[k]||k}
-const originalPageText=new Map();
-function setLanguage(v){
- const code=String(v||"en");
- lang=code;
- document.documentElement.lang=code;
- const rtlLanguages=["ar","fa","ur","ks","ps","sd","ug","yi"];
- document.documentElement.dir=rtlLanguages.includes(code)?"rtl":"ltr";
- try{localStorage.setItem("kb_lang",code)}catch(e){}
- const status=document.getElementById("languageStatus");
- const selector=document.getElementById("language");
- if(selector&&selector.value!==code)selector.value=code;
- if(code==="en"){
-  const combo=document.querySelector(".goog-te-combo");
-  if(combo){combo.value="";combo.dispatchEvent(new Event("change",{bubbles:true}));}
-  if(status)status.textContent="Language: English";
-  return;
- }
- const combo=document.querySelector(".goog-te-combo");
- if(combo){
-  const supported=Array.from(combo.options).some(o=>o.value===code);
-  if(supported){combo.value=code;combo.dispatchEvent(new Event("change",{bubbles:true}));if(status)status.textContent="Translation selected: "+(selector?.selectedOptions[0]?.textContent||code);return;}
- }
- window.kbPendingLanguage=code;
- if(status)status.textContent="Connecting to online translation…";
+const originalPageText=new WeakMap();
+function languageDictionary(code){return Object.assign({},T[code]||{},UI_TRANSLATIONS[code]||{});}
+function translatePage(root){
+ const code=lang,dict=languageDictionary(code),scope=root||document;
+ if(scope.querySelectorAll)scope.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.getAttribute("data-i18n"),translated=(T[code]&&T[code][key])||(T.en&&T.en[key]);if(translated!==undefined)el.textContent=code==="en"?(T.en[key]||translated):translated;});
+ const walker=document.createTreeWalker(scope,NodeFilter.SHOW_TEXT);let node;
+ while((node=walker.nextNode())){const p=node.parentElement;if(!node.nodeValue||!node.nodeValue.trim()||!p||p.closest("script,style,noscript,textarea,input,select,option,code,pre,[data-i18n]"))continue;let state=originalPageText.get(node),current=node.nodeValue;if(!state){state={original:current,last:current};originalPageText.set(node,state);}else if(current!==state.last){state.original=current;state.last=current;}const original=state.original,translated=code==="en"?original:(dict[original.trim()]||original);if(current!==translated)node.nodeValue=translated;state.last=translated;}
+ document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(!el.dataset.kbOriginalPlaceholder)el.dataset.kbOriginalPlaceholder=el.getAttribute("placeholder")||"";const original=el.dataset.kbOriginalPlaceholder;el.setAttribute("placeholder",code==="en"?original:(dict[original]||original));});
 }
-window.setLanguage=setLanguage;
+function setLanguage(v){const code=String(v||"en");lang=code;document.documentElement.lang=code;document.documentElement.dir=["ar","fa","ur","ks","ps","sd","ug","yi"].includes(code)?"rtl":"ltr";try{localStorage.setItem("kb_lang",code)}catch(e){}const selector=document.getElementById("language");if(selector&&selector.value!==code)selector.value=code;translatePage();const status=document.getElementById("languageStatus");const coverage={en:"Language: English",ur:"Urdu translations applied where available; unmatched text remains English.",hi:"Hindi translations applied where available; unmatched text remains English.",ks:"Kashmiri translations applied where available; unmatched text remains English."};if(status)status.textContent=coverage[code]||"Available translations applied; some content may remain in English.";}
+
 const advice={
 apple:"Apple orchard basics (Kashmir):\n• Keep the tree basin free of weeds and avoid injuring roots during hoeing.\n• Maintain even soil moisture; avoid waterlogging and prolonged dryness.\n• Prune only in the appropriate dormant-season window using clean, sharp tools.\n• Monitor regularly for scab, powdery mildew, mites and borer symptoms.\n• Do not apply a pesticide or fertilizer dose without checking the current local advisory and product label.",
 disease:"For a plant health problem:\n• Check whether symptoms affect old leaves, new leaves, one branch or the whole plant.\n• Look under leaves for insects, webbing, eggs or fungal growth.\n• Note recent rain, irrigation, spray and fertilizer history.\n• Remove severely affected fallen plant material where appropriate; clean tools.\n• Share clear photos of the whole plant and close-up symptoms with your local horticulture officer before spraying.",
@@ -540,34 +524,5 @@ async function installKisanBandhu(){const status=document.getElementById("instal
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});const status=document.getElementById("installStatus");if(status)status.textContent="App-ready: latest version check completed. You can install KisanBandhu from the Install app button or browser menu.";}).catch(()=>{}));}
 </script>
 
-<div id="google_translate_element" aria-hidden="true"></div>
-<script>
-(function(){
- const rtl=["ar","fa","ur","ks","ps","sd","ug","yi"];
- window.googleTranslateElementInit=function(){
-  try{new google.translate.TranslateElement({pageLanguage:"en",autoDisplay:false}, "google_translate_element");}catch(e){return;}
-  const sync=()=>{
-   const combo=document.querySelector(".goog-te-combo");
-   const picker=document.getElementById("language");
-   if(!combo||!picker)return false;
-   const current=picker.value;
-   const labels={en:"English",hi:"हिन्दी",ur:"اردو",ks:"کٲشُر"};
-   const options=[...picker.options].filter(o=>["en","hi","ur","ks"].includes(o.value));
-   const seen=new Set(options.map(o=>o.value));
-   Array.from(combo.options).forEach(o=>{
-    if(!o.value||seen.has(o.value))return;
-    const opt=document.createElement("option");opt.value=o.value;opt.textContent=o.textContent||o.value;
-    options.push(opt);seen.add(o.value);
-   });
-   picker.replaceChildren(...options);
-   if([...picker.options].some(o=>o.value===current))picker.value=current;
-   const wanted=window.kbPendingLanguage||current;
-   if(wanted&&wanted!=="en"&&[...combo.options].some(o=>o.value===wanted)){combo.value=wanted;combo.dispatchEvent(new Event("change",{bubbles:true}));window.kbPendingLanguage="";}
-   return true;
-  };
-  let attempts=0;const timer=setInterval(()=>{attempts++;if(sync()||attempts>40)clearInterval(timer);},250);
- };
- const script=document.createElement("script");script.src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";script.async=true;script.onerror=()=>{const s=document.getElementById("languageStatus");if(s)s.textContent="Online translation could not load. Check your internet connection.";};document.head.appendChild(script);
-})();
-</script>
+
 </body></html>
