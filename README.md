@@ -58,3 +58,9 @@ The repository's current package scripts include `build:android` for Capacitor s
 ## Project status
 
 The web app is under active development. A feature appearing in the interface does not by itself mean that its external service, cloud storage or native Android implementation is fully configured.
+
+## Secure AI backend
+
+A Cloudflare Worker compatible with the app's existing `/chat` endpoint is included in `worker/`. It supports text questions and crop-photo requests, keeps the AI provider key in a server-side secret, validates request sizes, and restricts browser origins. See [worker/README.md](worker/README.md) for deployment steps.
+
+The backend is not live until you deploy it in your Cloudflare account, add your own AI provider API key as the `AI_API_KEY` Worker secret, configure `ALLOWED_ORIGINS`, and save the deployed Worker URL in the app. Never commit API keys to GitHub. Configure rate limiting and provider spending limits before making the endpoint public; CORS is not authentication.
