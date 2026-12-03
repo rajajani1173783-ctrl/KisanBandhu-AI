@@ -760,7 +760,8 @@ async function kbPhotoAsk(){const f=kbPhoto.files[0];if(!f){kbPhotoStatus.textCo
 function kbFertCalc(){
  const el=id=>document.getElementById(id),out=el("kbFOut");
  try{
-  const crop=el("kbFCrop")?el("kbFCrop").selectedOptions[0].text:"Crop not selected";\n  const area=Number(el("kbFA").value),unit=el("kbFUnit").value;
+  const crop=el("kbFCrop")?el("kbFCrop").selectedOptions[0].text:"Crop not selected";
+  const area=Number(el("kbFA").value),unit=el("kbFUnit").value;
   // Exact standard conversions: acre=4046.8564224 m²; kanal=5445 ft²=505.8570528 m².
   const sqmFactor={ha:10000,acre:4046.8564224,kanal:505.8570528,sqm:1};
   const sqm=area*sqmFactor[unit],ha=sqm/10000;
@@ -778,7 +779,8 @@ function kbFertCalc(){
   const deliveredN=nFromP+nRate*(n.n/100),deliveredP=pRate*(p.p/100),deliveredK=kRate*(k.k/100);
   const fmt=(v,d=4)=>v.toLocaleString("en-IN",{minimumFractionDigits:0,maximumFractionDigits:d});
   const rows=[{name:p.name,grade:p.p,rate:pRate},{name:n.name,grade:n.n,rate:nRate},{name:k.name,grade:k.k,rate:kRate}];
-  const output=["CROP-WISE FERTILIZER PLAN — "+crop,"FERTILIZER QUANTITIES (arithmetic from entered grades)","Area: "+fmt(area,6)+" "+unit+" = "+fmt(sqm,4)+" m² = "+fmt(ha,8)+" ha","","Product | grade | kg/ha | total kg",...rows.map(x=>x.name+" | "+x.grade+"% | "+fmt(x.rate)+" | "+fmt(x.rate*ha)),"","Nutrient balance (target and delivered; kg/ha)","N: target "+fmt(N)+"; delivered "+fmt(deliveredN)+"; total on area "+fmt(deliveredN*ha)+" kg","P₂O₅: target "+fmt(P)+"; delivered "+fmt(deliveredP)+"; total on area "+fmt(deliveredP*ha)+" kg","K₂O: target "+fmt(K)+"; delivered "+fmt(deliveredK)+"; total on area "+fmt(deliveredK*ha)+" kg"];
+  const totalProductsKg=rows.reduce((sum,x)=>sum+x.rate*ha,0);
+  const output=["CROP-WISE FERTILIZER PLAN — "+crop,"TOTAL FERTILIZER REQUIRED FOR APPLICATION","Area: "+fmt(area,6)+" "+unit+" = "+fmt(sqm,4)+" m² = "+fmt(ha,8)+" ha","","Product | grade | kg/ha | TOTAL REQUIRED FOR THIS AREA (kg)",...rows.map(x=>x.name+" | "+x.grade+"% | "+fmt(x.rate)+" | "+fmt(x.rate*ha)),"","Combined weight of listed fertilizer products: "+fmt(totalProductsKg)+" kg (sum of product quantities; not nutrient weight)","","Nutrient balance (target and delivered; kg/ha)","N: target "+fmt(N)+"; delivered "+fmt(deliveredN)+"; total on area "+fmt(deliveredN*ha)+" kg","P₂O₅: target "+fmt(P)+"; delivered "+fmt(deliveredP)+"; total on area "+fmt(deliveredP*ha)+" kg","K₂O: target "+fmt(K)+"; delivered "+fmt(deliveredK)+"; total on area "+fmt(deliveredK*ha)+" kg"];
   if(!feasible)output.push("⚠ NOT FEASIBLE with selected P source: P fertilizer supplies "+fmt(nFromP)+" kg N/ha, exceeding N target by "+fmt(nFromP-N)+" kg/ha. Choose a P source with lower N contribution; calculator will not subtract below zero.");
   output.push("Note: calculations use full precision internally and round only for display. Real product analysis may differ—use the guaranteed grade printed on the bag. This is not a crop nutrient recommendation.");
   out.textContent=output.join("\n");
