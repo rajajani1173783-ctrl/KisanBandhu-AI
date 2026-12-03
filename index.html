@@ -33,20 +33,16 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 .crop-card{overflow:hidden;text-align:center;padding:0 0 12px}.crop-thumb{display:block;width:100%;height:130px;object-fit:cover;background:#eef3e8}.crop-emoji{display:block;font-size:25px;margin:8px 0 2px}.crop-card h3,.crop-card p{margin-left:10px;margin-right:10px}.crop-detail-photo{position:relative;margin:0 0 14px}.crop-detail-photo img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px}.crop-detail-photo span{display:block;font-size:26px;margin-top:6px}.spray-record{background:#f7fbf7;border:1px solid #dce9df;border-radius:12px;padding:14px;margin:10px 0}.spray-dose{font-weight:700;color:#145b3e}.spray-warning{background:#fff7e7;border:1px solid #f0d69a;padding:12px;border-radius:10px;font-size:13px}.spray-meta{font-size:12px;color:#65766a}
 
 
-/* KisanBandhu mobile OTP sign-in */
+/* KisanBandhu email authentication */
 .kb-auth{background:#fff;border:1px solid #dce9df;border-radius:18px;padding:24px;margin:clamp(28px,10vh,90px) auto 24px;max-width:560px;box-shadow:0 8px 28px #173c2418}
 .kb-auth h2{margin:0 0 8px;color:#145b3e;font-size:25px}.kb-auth p{color:#63766a;margin:0 0 14px}
-.kb-auth .kb-auth-row{display:flex;gap:9px;flex-wrap:wrap}
-.kb-auth input{min-width:0;flex:1;padding:12px;border:1px solid #cbd9ce;border-radius:10px}
+.kb-auth input{width:100%;padding:12px;border:1px solid #cbd9ce;border-radius:10px;margin:7px 0 12px}
+.kb-auth .kb-auth-actions{display:flex;gap:9px;flex-wrap:wrap}
 .kb-auth button{border:0;border-radius:10px;padding:12px 16px;background:#176b4d;color:#fff;font-weight:700;cursor:pointer}
 .kb-auth button.secondary{background:#eaf3ec;color:#145b3e}
 .kb-auth button:disabled{opacity:.55;cursor:not-allowed}
-.kb-auth-hint{display:block;color:#63766a;font-size:13px;margin-top:4px}#kbOtpStatus{display:block;margin-top:12px;min-height:20px;color:#145b3e}
-#kbOtpCodeWrap{display:none;margin-top:12px}
-#kbOtpUser{font-size:13px;color:#63766a;margin-top:8px}
-
-
-/* Welcome splash shown before the mobile OTP screen. */
+.kb-auth-hint{display:block;color:#63766a;font-size:13px;margin-top:4px}
+#kbEmailStatus{display:block;margin-top:12px;min-height:20px;color:#145b3e}
 #kbWelcomeSplash{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 22px;background:linear-gradient(145deg,#0d4934,#176b4d 60%,#2c805b);color:#fff}
 #kbWelcomeSplash[hidden]{display:none!important}
 #kbWelcomeSplash .kb-splash-mark{width:76px;height:76px;border:2px solid #d9f2df;border-radius:24px;display:flex;align-items:center;justify-content:center;background:#fff;color:#176b4d;font-size:27px;font-weight:900;letter-spacing:1px;margin-bottom:24px;box-shadow:0 8px 28px #0002}
@@ -54,21 +50,13 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 #kbWelcomeSplash p{font-size:17px;line-height:1.5;color:#e0f2e7;margin:0 0 30px}
 #kbWelcomeSplash .kb-splash-credit{font-size:15px;color:#fff;margin-bottom:26px}
 #kbWelcomeSplash button{background:#fff;color:#145b3e;padding:14px 24px;border-radius:12px;font-size:16px;font-weight:800;min-width:220px}
-#kbOtpPanel[hidden]{display:none!important}
-/* Full-screen sign-in gate: the farming app stays out of view until OTP login. */
-body:not(.kb-authenticated)>header,
-body:not(.kb-authenticated)>footer{display:none!important}
-body:not(.kb-authenticated) #kbOtpPanel{
-  position:fixed;inset:0;z-index:9999;box-sizing:border-box;
-  width:100%;max-width:none;min-height:100vh;min-height:100dvh;
-  margin:0;padding:clamp(24px,7vh,64px) 22px;
-  border:0;border-radius:0;display:flex;flex-direction:column;
-  justify-content:center;overflow-y:auto;background:#f4faf5;
-}
-body:not(.kb-authenticated) #kbOtpPanel>*{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
-body:not(.kb-authenticated) #kbOtpPanel h2{font-size:clamp(25px,5vw,32px)}
-body:not(.kb-authenticated) #kbOtpPanel p{font-size:16px;line-height:1.5}
-body.kb-authenticated #kbOtpPanel{display:none!important}
+#kbEmailPanel[hidden]{display:none!important}
+body:not(.kb-authenticated)>header,body:not(.kb-authenticated)>footer{display:none!important}
+body:not(.kb-authenticated) #kbEmailPanel{position:fixed;inset:0;z-index:9999;box-sizing:border-box;width:100%;max-width:none;min-height:100vh;min-height:100dvh;margin:0;padding:clamp(24px,7vh,64px) 22px;border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;overflow-y:auto;background:#f4faf5}
+body:not(.kb-authenticated) #kbEmailPanel>*{width:100%;max-width:520px;margin-left:auto;margin-right:auto}
+body:not(.kb-authenticated) #kbEmailPanel h2{font-size:clamp(25px,5vw,32px)}
+body:not(.kb-authenticated) #kbEmailPanel p{font-size:16px;line-height:1.5}
+body.kb-authenticated #kbEmailPanel{display:none!important}
 </style>
 </head>
 <body>
@@ -81,32 +69,30 @@ body.kb-authenticated #kbOtpPanel{display:none!important}
   <h1>Welcome to KisanBandhu AI</h1>
   <p>Your smart farming companion</p>
   <div class="kb-splash-credit">Created by<br><strong>Zulkarnane Sajad</strong></div>
-  <button type="button" id="kbWelcomeContinue">Continue to mobile login</button>
+  <button type="button" id="kbWelcomeContinue">Continue to email login</button>
 </section>
 
-<section class="kb-auth" id="kbOtpPanel" aria-labelledby="kbOtpTitle" hidden>
-  <h2 id="kbOtpTitle">📱 Mobile number login</h2>
-  <p>Sign in securely with a one-time password (OTP) sent by SMS.</p>
-  <div id="kbOtpSignedOut">
-    <div class="kb-auth-row">
-      <input id="kbOtpPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number" aria-label="10-digit Indian mobile number">
-      <button type="button" id="kbOtpSend">Send OTP</button>
+<section class="kb-auth" id="kbEmailPanel" aria-labelledby="kbEmailTitle" hidden>
+  <h2 id="kbEmailTitle">✉️ Email login</h2>
+  <p>Register or sign in securely using your email address and password.</p>
+  <div id="kbEmailSignedOut">
+    <label for="kbEmailAddress">Email address</label>
+    <input id="kbEmailAddress" type="email" autocomplete="email" placeholder="you@example.com" required>
+    <label for="kbEmailPassword">Password</label>
+    <input id="kbEmailPassword" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+    <div class="kb-auth-actions">
+      <button type="button" id="kbEmailRegister">Create account</button>
+      <button type="button" id="kbEmailLogin" class="secondary">Log in</button>
+      <button type="button" id="kbEmailReset" class="secondary">Forgot password?</button>
     </div>
-    <small class="kb-auth-hint">India country code +91 is added automatically.</small>
-    <div id="kbOtpCodeWrap">
-      <div class="kb-auth-row">
-        <input id="kbOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP" aria-label="6-digit OTP">
-        <button type="button" id="kbOtpVerify">Verify OTP</button>
-      </div>
-    </div>
+    <small class="kb-auth-hint">New accounts must verify their email address before entering the app.</small>
   </div>
-  <div id="kbOtpSignedIn" hidden>
+  <div id="kbEmailSignedIn" hidden>
     <strong>Signed in successfully.</strong>
-    <div id="kbOtpUser"></div>
-    <button type="button" class="secondary" id="kbOtpSignOut">Sign out</button>
+    <div id="kbEmailUser"></div>
+    <button type="button" class="secondary" id="kbEmailSignOut">Sign out</button>
   </div>
-  <div id="kbOtpRecaptcha"></div>
-  <span id="kbOtpStatus" role="status" aria-live="polite">OTP sign-in needs Firebase configuration before SMS can be sent.</span>
+  <span id="kbEmailStatus" role="status" aria-live="polite">Email login is ready.</span>
 </section>
 
 <div id="kbAppContent" hidden>
@@ -670,9 +656,9 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.se
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAnalytics, isSupported, logEvent } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, onAuthStateChanged, signOut, browserLocalPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
-// Add your Firebase Web App config here. Never put service-account credentials here.
+// This is the public Firebase Web App configuration, not a service-account secret.
 const firebaseConfig = {
   apiKey: "AIzaSyD3cW34JpKm-yDK5sn_kuPB3hOGv9CxtGE",
   authDomain: "kisanbandhu-ai.firebaseapp.com",
@@ -682,129 +668,169 @@ const firebaseConfig = {
   appId: "1:1072157067778:web:58173e92d2ec2cb47f351b",
   measurementId: "G-4E2LK33PY1"
 };
-const otpStatus = document.getElementById("kbOtpStatus");
-const sendBtn = document.getElementById("kbOtpSend");
-const verifyBtn = document.getElementById("kbOtpVerify");
-const phoneInput = document.getElementById("kbOtpPhone");
-const codeInput = document.getElementById("kbOtpCode");
-const codeWrap = document.getElementById("kbOtpCodeWrap");
-const signedOut = document.getElementById("kbOtpSignedOut");
-const signedIn = document.getElementById("kbOtpSignedIn");
-let confirmation = null;
-let verifier = null;
-let auth = null;
 
-function showOtpStatus(message, isError=false) {
-  if (!otpStatus) return;
-  otpStatus.textContent = message;
-  otpStatus.style.color = isError ? "#b42318" : "#145b3e";
-}
-function configured() {
-  return firebaseConfig.apiKey !== "YOUR_FIREBASE_WEB_API_KEY" &&
-    firebaseConfig.projectId !== "YOUR_PROJECT_ID" &&
-    firebaseConfig.appId !== "YOUR_FIREBASE_APP_ID";
-}
+const statusEl = document.getElementById("kbEmailStatus");
+const emailInput = document.getElementById("kbEmailAddress");
+const passwordInput = document.getElementById("kbEmailPassword");
+const registerBtn = document.getElementById("kbEmailRegister");
+const loginBtn = document.getElementById("kbEmailLogin");
+const resetBtn = document.getElementById("kbEmailReset");
+const signedOut = document.getElementById("kbEmailSignedOut");
+const signedIn = document.getElementById("kbEmailSignedIn");
 const welcomeSplash = document.getElementById("kbWelcomeSplash");
 const welcomeContinue = document.getElementById("kbWelcomeContinue");
-const otpPanel = document.getElementById("kbOtpPanel");
-if (welcomeContinue && welcomeSplash && otpPanel) {
-  welcomeContinue.addEventListener("click", () => {
-    welcomeSplash.hidden = true;
-    otpPanel.hidden = false;
-  });
+const emailPanel = document.getElementById("kbEmailPanel");
+const appContent = document.getElementById("kbAppContent");
+
+function setStatus(message, isError = false) {
+  if (!statusEl) return;
+  statusEl.textContent = message;
+  statusEl.style.color = isError ? "#b42318" : "#145b3e";
 }
-if (sendBtn && verifyBtn && phoneInput && codeInput) {
-  if (!configured()) {
-    sendBtn.disabled = true;
-    verifyBtn.disabled = true;
-    showOtpStatus("Setup required: add Firebase Web App config in index.html, enable Phone sign-in, and authorize this website domain.");
-  } else {
-    try {
-      const app = initializeApp(firebaseConfig);
-      // Initialize Analytics only in browsers that support it.
-      const analyticsReady = isSupported().then(supported => {
-        if (!supported) return null;
-        const analytics = getAnalytics(app);
-        logEvent(analytics, "page_view", {
-          page_title: document.title,
-          page_location: window.location.href
-        });
-        return analytics;
-      }).catch(error => {
-        console.warn("Firebase Analytics unavailable:", error);
-        return null;
-      });
-      auth = getAuth(app);
-      // Require a fresh OTP verification on every page/app launch.
-      // Wait for Firebase to restore any saved session, then clear it before
-      // registering the UI listener so the dashboard never flashes first.
-      await auth.authStateReady();
-      await signOut(auth);
-      showOtpStatus("Enter your 10-digit Indian mobile number. We will send a verification code by SMS.");
-      onAuthStateChanged(auth, user => {
-        if (user) {
-          analyticsReady.then(analytics => {
-            if (analytics) logEvent(analytics, "login", { method: "phone" });
-          });
-        }
-        signedOut.hidden = !!user;
-        signedIn.hidden = !user;
-        const appContent = document.getElementById("kbAppContent");
-        if (appContent) appContent.hidden = !user;
-        document.body.classList.toggle("kb-authenticated", !!user);
-        document.getElementById("kbOtpUser").textContent = user ? (user.phoneNumber || "Mobile account") : "";
-        if (user) showOtpStatus("You are signed in.");
-      });
-    } catch (error) {
-      showOtpStatus("Firebase setup error: " + error.message, true);
-    }
+function credentials() {
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    setStatus("Enter a valid email address.", true);
+    emailInput.focus();
+    return null;
   }
-  sendBtn.addEventListener("click", async () => {
-    if (!auth) return;
-    const enteredPhone = phoneInput.value.trim().replace(/[\s()-]/g, "");
-    const digits = enteredPhone.replace(/\D/g, "");
-    const phone = digits.length === 10
-      ? "+91" + digits
-      : (digits.length === 12 && digits.startsWith("91") ? "+" + digits : enteredPhone);
-    if (!/^\+91[6-9]\d{9}$/.test(phone)) {
-      showOtpStatus("Enter a valid 10-digit Indian mobile number.", true);
+  if (password.length < 6) {
+    setStatus("Password must contain at least 6 characters.", true);
+    passwordInput.focus();
+    return null;
+  }
+  return { email, password };
+}
+function friendlyError(error) {
+  const code = error?.code || "";
+  const messages = {
+    "auth/email-already-in-use": "This email is already registered. Please log in.",
+    "auth/invalid-email": "Enter a valid email address.",
+    "auth/weak-password": "Choose a stronger password with at least 6 characters.",
+    "auth/user-not-found": "No account was found for this email. Please register first.",
+    "auth/wrong-password": "Incorrect email or password.",
+    "auth/invalid-credential": "Incorrect email or password, or the account does not exist.",
+    "auth/too-many-requests": "Too many attempts. Please wait and try again.",
+    "auth/network-request-failed": "Network error. Check your internet connection.",
+    "auth/operation-not-allowed": "Email/Password sign-in is not enabled in this Firebase project."
+  };
+  return messages[code] || ("Authentication error: " + (code || error.message || "Please try again."));
+}
+
+let auth;
+try {
+  const app = initializeApp(firebaseConfig);
+  const analyticsReady = isSupported().then(supported => {
+    if (!supported) return null;
+    const analytics = getAnalytics(app);
+    logEvent(analytics, "page_view", { page_title: document.title, page_location: window.location.href });
+    return analytics;
+  }).catch(() => null);
+
+  auth = getAuth(app);
+  // Keep users signed in on this device until they explicitly sign out.
+  await setPersistence(auth, browserLocalPersistence);
+
+  if (welcomeContinue) {
+    welcomeContinue.addEventListener("click", () => {
+      welcomeSplash.hidden = true;
+      emailPanel.hidden = false;
+      emailInput.focus();
+    });
+  }
+
+  registerBtn.addEventListener("click", async () => {
+    const values = credentials();
+    if (!values) return;
+    registerBtn.disabled = true;
+    try {
+      const result = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      await sendEmailVerification(result.user);
+      await signOut(auth);
+      setStatus("Account created. Check your inbox (and spam folder) and verify your email, then log in.");
+    } catch (error) {
+      setStatus(friendlyError(error), true);
+    } finally {
+      registerBtn.disabled = false;
+    }
+  });
+
+  loginBtn.addEventListener("click", async () => {
+    const values = credentials();
+    if (!values) return;
+    loginBtn.disabled = true;
+    try {
+      const result = await signInWithEmailAndPassword(auth, values.email, values.password);
+      await result.user.reload();
+      if (!result.user.emailVerified) {
+        await sendEmailVerification(result.user);
+        await signOut(auth);
+        setStatus("Please verify your email first. We have sent another verification link.");
+        return;
+      }
+      setStatus("Login successful.");
+    } catch (error) {
+      setStatus(friendlyError(error), true);
+    } finally {
+      loginBtn.disabled = false;
+    }
+  });
+
+  resetBtn.addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setStatus("Enter your email address first to receive a password-reset link.", true);
+      emailInput.focus();
       return;
     }
-    sendBtn.disabled = true;
+    resetBtn.disabled = true;
     try {
-      if (!verifier) verifier = new RecaptchaVerifier(auth, "kbOtpRecaptcha", { size: "normal" });
-      await verifier.render();
-      confirmation = await signInWithPhoneNumber(auth, phone, verifier);
-      codeWrap.style.display = "block";
-      showOtpStatus("OTP sent by SMS. Enter the 6-digit code.");
+      await sendPasswordResetEmail(auth, email);
+      setStatus("Password-reset link sent. Check your inbox and spam folder.");
     } catch (error) {
-      if (verifier) { try { await verifier.clear(); } catch (_) {} verifier = null; }
-      showOtpStatus("Could not send OTP: " + (error.code || error.message), true);
+      setStatus(friendlyError(error), true);
     } finally {
-      sendBtn.disabled = false;
+      resetBtn.disabled = false;
     }
   });
-  verifyBtn.addEventListener("click", async () => {
-    if (!confirmation) { showOtpStatus("Request an OTP first.", true); return; }
-    const code = codeInput.value.trim();
-    if (!/^\d{6}$/.test(code)) { showOtpStatus("Enter the 6-digit OTP.", true); return; }
-    verifyBtn.disabled = true;
-    try {
-      await confirmation.confirm(code);
-      confirmation = null;
-      codeInput.value = "";
-      codeWrap.style.display = "none";
-      showOtpStatus("Mobile number verified. You are signed in.");
-    } catch (error) {
-      showOtpStatus("OTP verification failed. Check the code and try again.", true);
-    } finally {
-      verifyBtn.disabled = false;
+
+  onAuthStateChanged(auth, async user => {
+    let verifiedUser = null;
+    if (user) {
+      try {
+        await user.reload();
+        if (user.emailVerified) verifiedUser = user;
+        else await signOut(auth);
+      } catch (error) {
+        console.warn("Could not refresh authentication state:", error);
+      }
+    }
+    const isSignedIn = !!verifiedUser;
+    signedOut.hidden = isSignedIn;
+    signedIn.hidden = !isSignedIn;
+    if (appContent) appContent.hidden = !isSignedIn;
+    document.body.classList.toggle("kb-authenticated", isSignedIn);
+    document.getElementById("kbEmailUser").textContent = verifiedUser?.email || "";
+    if (isSignedIn) {
+      setStatus("You are signed in with a verified email.");
+      analyticsReady.then(analytics => {
+        if (analytics) logEvent(analytics, "login", { method: "email" });
+      });
     }
   });
-  document.getElementById("kbOtpSignOut").addEventListener("click", async () => {
-    try { await signOut(auth); showOtpStatus("You have signed out."); }
-    catch (error) { showOtpStatus("Could not sign out: " + error.message, true); }
+
+  document.getElementById("kbEmailSignOut").addEventListener("click", async () => {
+    try {
+      await signOut(auth);
+      setStatus("You have signed out.");
+    } catch (error) {
+      setStatus(friendlyError(error), true);
+    }
   });
+} catch (error) {
+  setStatus("Firebase setup error: " + (error.message || error), true);
+  console.error(error);
 }
 </script>
 
