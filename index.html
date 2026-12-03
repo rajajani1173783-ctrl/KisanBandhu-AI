@@ -724,7 +724,7 @@ async function ask(){
  const out=document.getElementById("answer");
  if(!q){out.textContent=lang==="ur"?"براہ کرم اپنا سوال لکھیں۔":lang==="ks"?"مہربٲنی کٔرتھ سوال لیکھیو۔":"Please enter your farming question.";return}
  const endpoint=getAIEndpoint();
- if(!endpoint){out.textContent=offlineAnswer(q);return;}
+ if(!endpoint){out.textContent="Live AI is not connected on this device yet. The app is using its offline knowledge library below. To enable live AI, paste your deployed secure Worker URL ending in /chat into the AI engine connection URL field and tap Save AI connection.\n\n"+offlineAnswer(q);document.getElementById("aiEndpoint").focus();return;}
  out.textContent=lang==="ur"?"آپ کے سوال کا جواب تیار ہو رہا ہے…":lang==="ks"?"تُہُند سوال جواب تیار گژھان چھُ…":"Trying the live AI engine…";
  const buttons=document.querySelectorAll('#assistant button');buttons.forEach(b=>b.disabled=true);
  try{
