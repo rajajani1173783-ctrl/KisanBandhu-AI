@@ -926,9 +926,6 @@ try {
   document.getElementById("kbEmailSignOut").addEventListener("click", performSignOut);
   if (headerSignOut) headerSignOut.addEventListener("click", performSignOut);
 
-  /* Previous sign-out handler replaced by the shared handler. */
-  /*
-  */
 } catch (error) {
   setStatus("Firebase setup error: " + (error.message || error), true);
   console.error(error);
