@@ -1,0 +1,7 @@
+name = "kisanbandhu-ai"
+main = "index.js"
+compatibility_date = "2026-12-03"
+
+[vars]
+AI_MODEL = "gpt-4o-mini"
+ALLOWED_ORIGINS = "https://kisanbandhuai-nine.vercel.app"
