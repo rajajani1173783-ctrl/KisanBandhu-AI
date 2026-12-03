@@ -959,4 +959,4 @@ try {
 }
 </script>
 
-</body></html>
+<script>function kbCalcWater(){const a=Number(document.getElementById('kbIrrArea').value),d=Number(document.getElementById('kbIrrDepth').value),r=Number(document.getElementById('kbIrrRain').value);if(!(a>0)||d<0||r<0||![a,d,r].every(Number.isFinite)){document.getElementById('kbIrrResult').textContent='Please enter valid nonnegative values and area above zero.';return;}const net=Math.max(0,d-r)*a*10;document.getElementById('kbIrrResult').textContent='Estimated net irrigation: '+net.toFixed(2)+' m³ ('+(net*1000).toLocaleString('en-IN',{maximumFractionDigits:0})+' litres). Effective rainfall exceeding requirement reduces estimate to zero.';}</script>\n</body></html>
