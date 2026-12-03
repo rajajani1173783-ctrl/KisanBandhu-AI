@@ -61,3 +61,64 @@ if(spraySearch){spraySearch.addEventListener("input",()=>setTimeout(addOfficialL
 document.addEventListener("DOMContentLoaded",()=>{refreshDynamicLanguage();addOfficialLinks();replaceCropPhotos();});
 window.KB_REFRESH_LANGUAGE=refreshDynamicLanguage;
 })();
+
+/* Dynamic-content translation fix: translate crop details, search results,
+   weather cards and advisory content added after the initial page render. */
+(function(){
+ "use strict";
+ const selector=document.getElementById("language");
+ const originals=new WeakMap();
+ const dictFor=()=>((selector&&selector.value==="ur")?UI_TRANSLATIONS.ur:(selector&&selector.value==="ks")?UI_TRANSLATIONS.ks:{});
+ function translateNode(node){
+  if(!node||node.nodeType!==Node.TEXT_NODE)return;
+  if(!originals.has(node))originals.set(node,node.nodeValue);
+  const original=originals.get(node);
+  const dict=dictFor();
+  const trimmed=original.trim();
+  if(!trimmed)return;
+  const translated=dict[trimmed];
+  if(translated)node.nodeValue=original.replace(trimmed,translated);
+ }
+ function translateTree(root){
+  if(!root)return;
+  if(root.nodeType===Node.TEXT_NODE){translateNode(root);return;}
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  while(walker.nextNode())translateNode(walker.currentNode);
+  if(root.querySelectorAll)root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(el=>{
+   ["placeholder","title","aria-label"].forEach(attr=>{
+    const value=el.getAttribute(attr);
+    if(!value)return;
+    const key="data-kb-original-"+attr;
+    if(!el.hasAttribute(key))el.setAttribute(key,value);
+    const original=el.getAttribute(key),translated=dictFor()[original];
+    if(translated)el.setAttribute(attr,translated);
+   });
+  });
+ }
+ function apply(){
+  const dict=dictFor();
+  document.querySelectorAll("body *").forEach(el=>{
+   if(el.children.length===0&&el.childNodes.length===1&&el.firstChild.nodeType===Node.TEXT_NODE){
+    const node=el.firstChild;
+    if(!originals.has(node))originals.set(node,node.nodeValue);
+    const raw=originals.get(node),key=raw.trim();
+    node.nodeValue=dict[key]?raw.replace(key,dict[key]):raw;
+   }
+  });
+  translateTree(document.body);
+ }
+ const base=window.setLanguage;
+ if(typeof base==="function"){
+  window.setLanguage=function(v){base(v);if(selector)selector.value=v;apply();};
+ }
+ if(selector)selector.addEventListener("change",()=>setTimeout(apply,0));
+ const observer=new MutationObserver(records=>{
+  for(const record of records){
+   record.addedNodes.forEach(node=>translateTree(node));
+   if(record.type==="characterData")translateNode(record.target);
+  }
+ });
+ if(document.body)observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+ apply();
+ window.KB_TRANSLATION_REFRESH=apply;
+})();
