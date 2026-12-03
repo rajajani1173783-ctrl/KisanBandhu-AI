@@ -714,6 +714,7 @@ if (sendBtn && verifyBtn && phoneInput && codeInput) {
       // registering the UI listener so the dashboard never flashes first.
       await auth.authStateReady();
       await signOut(auth);
+      showOtpStatus("Enter your 10-digit Indian mobile number. We will send a verification code by SMS.");
       onAuthStateChanged(auth, user => {
         if (user) {
           analyticsReady.then(analytics => {
