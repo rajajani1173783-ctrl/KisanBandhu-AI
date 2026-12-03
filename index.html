@@ -147,7 +147,7 @@ body.kb-authenticated #kbEmailPanel{display:none!important}
 
 <section class="panel" id="cropLibrary">
 <h2>🍎🥕 Fruit & Vegetable Crop Library</h2>
-<p class="muted">Browse practical crop guides. Search by crop name or select fruits and vegetables. Recommendations are general; local variety, altitude, season and official advisories matter.</p>
+<p class="muted">Browse the expanded fruit, vegetable and specialty crop library. Search by crop name or filter by category. Suitability varies by location, altitude and season; confirm local advice before planting.</p>
 <input id="cropSearch" type="search" placeholder="Search any fruit or vegetable..." aria-label="Search crops" oninput="renderCropLibrary()">
 <select id="cropCategory" onchange="renderCropLibrary()" aria-label="Filter crop category"><option value="all">All crops</option><option value="fruit">Fruits</option><option value="vegetable">Vegetables</option></select>
 <div class="grid" id="cropGrid"></div>
@@ -531,7 +531,58 @@ const cropLibrary = [
 {"name":"Watermelon","type":"vegetable","season":"Warm-season cucurbit; needs a long frost-free period.","guide":"Grow only where the warm season is adequate or under suitable protection. Use well-drained soil, rotate cucurbits and manage pollination. Monitor fruit fly, powdery mildew and fruit rots."},
 {"name":"Muskmelon","type":"vegetable","season":"Warm-season cucurbit; needs warmth and a suitable growing window.","guide":"Select locally suitable varieties and plant after frost risk. Maintain even moisture, avoid wet foliage and rotate cucurbits. Monitor aphids, fruit fly and powdery mildew."},
 {"name":"Sweet potato","type":"vegetable","season":"Warm-season root crop; needs a long warm period.","guide":"Use healthy slips and loose, well-drained soil. Avoid excessive nitrogen, maintain moisture during establishment and harvest before cold injury. Confirm local variety and planting window."},
-{"name":"Methi greens","type":"vegetable","season":"Cool-season leafy vegetable.","guide":"Sow clean seed in a prepared, well-drained bed. Thin as required, irrigate lightly and harvest leaves while tender. Rotate crops and monitor aphids and leaf diseases."}
+{"name":"Methi greens","type":"vegetable","season":"Cool-season leafy vegetable.","guide":"Sow clean seed in a prepared, well-drained bed. Thin as required, irrigate lightly and harvest leaves while tender. Rotate crops and monitor aphids and leaf diseases."},
+{name:"Ber",type:"fruit",season:"Hardy subtropical fruit tree.",guide:"Choose a locally adapted variety and sunny, well-drained site. Prune appropriately; monitor fruit fly and fruit rots."},
+{name:"Amla",type:"fruit",season:"Hardy subtropical fruit tree.",guide:"Use healthy grafted plants and well-drained soil. Maintain young-tree moisture and monitor fruit drop and fungal problems."},
+{name:"Jamun",type:"fruit",season:"Subtropical evergreen fruit tree.",guide:"Plant healthy nursery stock with room for mature canopy. Ensure drainage and harvest ripe fruit carefully."},
+{name:"Custard apple",type:"fruit",season:"Subtropical fruit tree; cold-sensitive.",guide:"Choose a warm site and suitable variety. Support pollination where needed, avoid waterlogging and monitor mealybugs."},
+{name:"Sapota (Chikoo)",type:"fruit",season:"Warm-climate evergreen fruit tree.",guide:"Plant only in suitable frost-free or protected locations. Maintain drainage and mulch young trees."},
+{name:"Jackfruit",type:"fruit",season:"Tropical fruit tree; cold-sensitive.",guide:"Grow in warm protected locations with deep, well-drained soil. Allow large canopy space."},
+{name:"Avocado",type:"fruit",season:"Subtropical fruit tree with specific pollination needs.",guide:"Confirm local climate and cultivar suitability before planting. Provide excellent drainage and protect from frost."},
+{name:"Passion fruit",type:"fruit",season:"Perennial climbing vine.",guide:"Provide a strong trellis, well-drained soil and regular moisture. Monitor wilt, viruses and fruit fly."},
+{name:"Persimmon",type:"fruit",season:"Temperate fruit tree.",guide:"Choose a cultivar suited to local chill and elevation. Train a balanced canopy and harvest at suitable maturity."},
+{name:"Elderberry",type:"fruit",season:"Temperate shrub fruit.",guide:"Use suitable cultivars and moist but well-drained soil. Prune to renew fruiting wood."},
+{name:"Gooseberry",type:"fruit",season:"Temperate bush fruit.",guide:"Plant healthy bushes in cool, well-drained sites. Prune for airflow and monitor mildew."},
+{name:"Currant",type:"fruit",season:"Temperate berry shrub.",guide:"Choose compatible red or black currant varieties, mulch roots and prune old wood."},
+{name:"Phalsa",type:"fruit",season:"Heat-tolerant subtropical shrub fruit.",guide:"Plant in sunny, well-drained soil, prune to maintain new fruiting growth and harvest ripe berries frequently."},
+{name:"Loquat",type:"fruit",season:"Subtropical evergreen fruit tree.",guide:"Choose a sheltered site as flowering can be frost-sensitive. Ensure drainage and monitor fruit fly."},
+{name:"Nectarine",type:"fruit",season:"Temperate stone fruit related to peach.",guide:"Use locally adapted cultivars, ensure drainage and train an open canopy. Monitor leaf curl and brown rot."},
+{name:"Pistachio",type:"fruit",season:"Dry-climate nut tree with separate male and female plants.",guide:"Requires hot summers and suitable winter chill; confirm local trial evidence and polliniser layout before investment."},
+{name:"Hazelnut",type:"fruit",season:"Temperate nut shrub/tree.",guide:"Choose compatible pollinating cultivars and cool, well-drained sites. Train plants and monitor nut pests."},
+{name:"Lobia (Cowpea)",type:"vegetable",season:"Warm-season legume grown for pods or grain.",guide:"Sow in warm, well-drained soil, rotate crops and avoid excess nitrogen. Monitor pod borers and aphids."},
+{name:"Cluster bean (Guar)",type:"vegetable",season:"Warm-season drought-tolerant legume.",guide:"Sow in warm soil with good drainage. Avoid excess irrigation and monitor leafhoppers and pod borers."},
+{name:"Drumstick (Moringa)",type:"vegetable",season:"Warm-climate perennial used for leaves and pods.",guide:"Grow in warm protected locations, prune for accessible harvest and avoid waterlogging. Protect from frost."},
+{name:"Asparagus",type:"vegetable",season:"Perennial cool-season spear crop.",guide:"Prepare a permanent weed-free, well-drained bed. Allow crowns to establish before heavy harvest."},
+{name:"Leek",type:"vegetable",season:"Cool-season allium vegetable.",guide:"Transplant healthy seedlings into fertile soil, maintain moisture and rotate alliums."},
+{name:"Spring onion",type:"vegetable",season:"Short-cycle allium grown for green stems.",guide:"Sow or transplant into a fine, well-drained bed. Maintain even moisture and monitor thrips."},
+{name:"Swiss chard",type:"vegetable",season:"Leafy beet relative suited to cool conditions.",guide:"Sow in fertile soil, keep moisture even and harvest outer leaves progressively."},
+{name:"Mustard greens (Sarson)",type:"vegetable",season:"Cool-season leafy brassica.",guide:"Sow in a prepared seedbed, thin seedlings and harvest leaves tender. Rotate brassicas."},
+{name:"Kohlrabi",type:"vegetable",season:"Cool-season brassica grown for swollen stem.",guide:"Use suitable seasonal varieties, maintain steady moisture and harvest before stems become woody."},
+{name:"Brussels sprouts",type:"vegetable",season:"Cool-season brassica requiring a long growing period.",guide:"Transplant healthy seedlings into fertile soil, maintain moisture and stake tall plants."},
+{name:"Artichoke",type:"vegetable",season:"Cool-season perennial or annual vegetable depending on climate.",guide:"Confirm cultivar and winter suitability. Provide fertile, well-drained soil and regular moisture."},
+{name:"Taro (Arbi)",type:"vegetable",season:"Warm-season tuber crop.",guide:"Use healthy corms in fertile, moisture-retentive soil with drainage. Rotate to reduce soil-borne disease."},
+{name:"Yam",type:"vegetable",season:"Warm-season climbing tuber crop.",guide:"Use healthy planting pieces, provide sturdy support and loose, well-drained soil."},
+{name:"Ridge gourd",type:"vegetable",season:"Warm-season climbing cucurbit.",guide:"Provide trellis support, warm soil and regular moisture. Harvest tender fruits and monitor fruit fly."},
+{name:"Sponge gourd",type:"vegetable",season:"Warm-season climbing cucurbit.",guide:"Grow on a sturdy trellis, maintain even moisture and harvest young for eating."},
+{name:"Snake gourd",type:"vegetable",season:"Warm-season climbing cucurbit.",guide:"Provide a strong trellis and pollinator activity. Keep moisture steady and monitor fruit fly."},
+{name:"Pointed gourd",type:"vegetable",season:"Warm-season perennial climbing cucurbit.",guide:"Use healthy rooted planting material and trellis support. Confirm male-female plant arrangement."},
+{name:"Ivy gourd",type:"vegetable",season:"Warm-climate perennial climbing cucurbit.",guide:"Grow only where winter conditions permit, provide support and control spread."},
+{name:"Amaranth greens",type:"vegetable",season:"Warm-season leafy vegetable.",guide:"Direct sow in fertile, well-drained soil, thin plants and harvest tender leaves."},
+{name:"Bathua",type:"vegetable",season:"Cool-season leafy green.",guide:"Sow in a prepared bed and harvest young leaves. Identify correctly and wash leaves thoroughly."},
+{name:"Dill",type:"vegetable",season:"Cool-season herb used for leaves and seed.",guide:"Direct sow in a sunny, well-drained bed. Make successive sowings for leaves."},
+{name:"Parsley",type:"vegetable",season:"Cool-season culinary herb.",guide:"Use fresh seed or healthy seedlings, keep soil evenly moist and harvest outer leaves."},
+{name:"Basil",type:"vegetable",season:"Warm-season culinary herb.",guide:"Plant after cold risk in a sunny, well-drained site. Pinch tips to encourage branching."},
+{name:"Mint",type:"vegetable",season:"Perennial aromatic leafy herb.",guide:"Plant healthy runners in moist fertile soil; contain spreading roots in beds or pots."},
+{name:"Fennel",type:"vegetable",season:"Cool-season herb and bulb vegetable.",guide:"Choose the correct leaf, seed or bulb type. Sow at the suitable season and maintain moisture."},
+{name:"Rhubarb",type:"vegetable",season:"Hardy perennial grown for edible leaf stalks.",guide:"Establish crowns in cool, fertile, well-drained soil. Harvest stalks only; leaves are poisonous."},
+{name:"Mushroom",type:"other",season:"Fungi crop, not a botanical vegetable.",guide:"Use clean, reliable spawn and hygienic controlled growing conditions. Never consume unidentified wild mushrooms."},
+{name:"Sweet corn",type:"vegetable",season:"Warm-season cereal vegetable.",guide:"Use suitable seed and sow in blocks for good pollination. Keep moisture steady around flowering."},
+{name:"Beetroot",type:"vegetable",season:"Cool-season root vegetable.",guide:"Direct sow in a fine seedbed, thin seedlings and maintain even moisture."},
+{name:"Kale",type:"vegetable",season:"Cool-season leafy brassica.",guide:"Transplant or direct sow into fertile, well-drained soil. Harvest outer leaves gradually."},
+{name:"Celery",type:"vegetable",season:"Cool-season crop requiring steady moisture.",guide:"Use healthy seedlings, fertile soil and regular irrigation. Avoid moisture stress and waterlogging."},
+{name:"Watermelon",type:"vegetable",season:"Warm-season cucurbit; needs a long frost-free period.",guide:"Grow where the warm season is adequate or under protection. Rotate cucurbits and manage pollination."},
+{name:"Muskmelon",type:"vegetable",season:"Warm-season cucurbit requiring warmth.",guide:"Select locally suitable varieties and plant after frost risk. Maintain even moisture."},
+{name:"Sweet potato",type:"vegetable",season:"Warm-season root crop; needs a long warm period.",guide:"Use healthy slips and loose, well-drained soil. Confirm local variety and planting window."}
 ];
 function cropEmoji(name,type){
  const icons={Apple:"🍎",Pear:"🍐",Peach:"🍑",Plum:"🟣",Cherry:"🍒",Apricot:"🍑",Walnut:"🌰",Almond:"🌰",Grape:"🍇",Strawberry:"🍓",Pomegranate:"🍎",Citrus:"🍊",Mango:"🥭",Banana:"🍌",Papaya:"🍈",Guava:"🍐",Kiwi:"🥝",Potato:"🥔",Tomato:"🍅",Onion:"🧅",Garlic:"🧄",Cabbage:"🥬",Cauliflower:"🥦",Broccoli:"🥦",Peas:"🫛","French bean":"🫘",Carrot:"🥕",Radish:"🥕",Turnip:"🥬",Spinach:"🥬",Lettuce:"🥬",Cucumber:"🥒",Pumpkin:"🎃","Bottle gourd":"🥒","Bitter gourd":"🥒",Okra:"🌿",Brinjal:"🍆",Capsicum:"🫑",Chilli:"🌶️","Garlic chives / leafy greens":"🌱"};
