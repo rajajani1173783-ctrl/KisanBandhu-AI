@@ -193,11 +193,12 @@ function tr(k){return (T[lang]&&T[lang][k])||T.en[k]||k}
 const originalPageText=new Map();
 function setLanguage(v){
  if(!T[v])v="en";
- if(originalPageText.size===0){
-  const firstWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
-  while(firstWalker.nextNode())originalPageText.set(firstWalker.currentNode,firstWalker.currentNode.nodeValue);
- }
  originalPageText.forEach((original,node)=>{if(node.isConnected)node.nodeValue=original;});
+ const captureWalker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ while(captureWalker.nextNode()){
+  const node=captureWalker.currentNode;
+  if(!originalPageText.has(node))originalPageText.set(node,node.nodeValue);
+ }
  lang=v;
  document.documentElement.lang=v;
  document.documentElement.dir=v==="en"?"ltr":"rtl";
