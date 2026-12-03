@@ -38,6 +38,18 @@ jobs:
         run: npm install
       - name: Generate Android project
         run: npx cap add android
+      - name: Ensure Android microphone permission is declared
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          permission = '<uses-permission android:name="android.permission.RECORD_AUDIO" />'
+          if permission not in s:
+              s = s.replace('<application', permission + '\\n    <application', 1)
+              p.write_text(s)
+          print('RECORD_AUDIO permission present:', permission in s)
+          PY
       - name: Sync Android project
         run: npx cap sync android
       - name: Build installable debug APK
