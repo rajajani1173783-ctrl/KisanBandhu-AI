@@ -1,4 +1,4 @@
-const ALLOWED_ORIGIN = "https://rajajani1173783-ctrl.github.io";
+const ALLOWED_ORIGINS = new Set(["https://rajajani1173783-ctrl.github.io","http://localhost","https://localhost","http://127.0.0.1","https://127.0.0.1","capacitor://localhost"]);
 const MODEL = "gpt-6.2-sol";
 const SYSTEM_INSTRUCTIONS = `You are KisanBandhu AI, a careful agricultural information assistant serving farmers in Jammu and Kashmir, India, and elsewhere when asked.
 Answer in the user's requested language: English, Urdu, or Kashmiri. If the language is unclear, use the language of the question.
@@ -18,7 +18,7 @@ const headers = (origin) => ({
 export default {
  async fetch(request, env) {
   const origin = request.headers.get("Origin") || "";
-  if (origin !== ALLOWED_ORIGIN) return new Response("Origin not allowed", {status:403});
+  if (!ALLOWED_ORIGINS.has(origin)) return new Response("Origin not allowed", {status:403});
   if (request.method === "OPTIONS") return new Response(null,{status:204,headers:headers(origin)});
   if (new URL(request.url).pathname !== "/chat") return new Response("KisanBandhu AI service is running. Use POST /chat.",{status:200,headers:headers(origin)});
   if (request.method !== "POST") return new Response("Method not allowed",{status:405,headers:headers(origin)});
@@ -26,9 +26,11 @@ export default {
   let body;
   try { body = await request.json(); } catch { return Response.json({error:"Invalid JSON request."},{status:400,headers:headers(origin)}); }
   const question = typeof body.question === "string" ? body.question.trim() : "";
+  const image = typeof body.image === "string" ? body.image : "";
   const language = ["en","ur","ks"].includes(body.language) ? body.language : "en";
   if (!question) return Response.json({error:"Please enter a farming question."},{status:400,headers:headers(origin)});
   if (question.length > 5000) return Response.json({error:"Question is too long. Please keep it under 5,000 characters."},{status:413,headers:headers(origin)});
+  if (image && (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(image) || image.length > 7_500_000)) return Response.json({error:"Image must be a JPG, PNG or WebP under about 5 MB."},{status:413,headers:headers(origin)});
   const languageNames = {en:"English",ur:"Urdu",ks:"Kashmiri"};
   try {
    const upstream = await fetch("https://api.openai.com/v1/responses",{
@@ -37,8 +39,8 @@ export default {
     body:JSON.stringify({
      model:MODEL,
      instructions:SYSTEM_INSTRUCTIONS+"\nRespond in "+languageNames[language]+".",
-     input:question,
-     max_output_tokens:900
+     input: image ? [{role:"user",content:[{type:"input_text",text:question},{type:"input_image",image_url:image}]}] : question,
+     max_output_tokens:1100
     })
    });
    const data = await upstream.json();
