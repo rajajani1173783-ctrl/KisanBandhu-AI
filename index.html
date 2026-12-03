@@ -703,12 +703,14 @@ function quick(topic){document.getElementById("question").value=topic==="apple"?
 function getAIEndpoint(){try{return localStorage.getItem("kb_ai_endpoint")||""}catch(e){return ""}}
 function saveAIEndpoint(){
  const field=document.getElementById("aiEndpoint");
- const value=field.value.trim().replace(/\/$/,"");
- if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?(?:\/[^\s]*)?$/i.test(value)){
-  document.getElementById("answer").textContent="Enter the HTTPS address of your deployed secure AI Worker, ending in /chat.";
+ const value=field.value.trim();
+ let parsed;
+ try{parsed=new URL(value);}catch(e){}
+ if(!parsed||parsed.protocol!=="https:"||!parsed.hostname||parsed.username||parsed.password||parsed.hash){
+  document.getElementById("answer").textContent="Enter a valid HTTPS URL for your secure AI Worker, ending in /chat. Do not include passwords or access tokens in the URL.";
   return;
  }
- try{localStorage.setItem("kb_ai_endpoint",value);document.getElementById("answer").textContent="AI server address saved on this device. You can now ask a farming question."}
+ try{localStorage.setItem("kb_ai_endpoint",parsed.href.replace(/\/$/,""));document.getElementById("answer").textContent="AI server address saved on this device. You can now ask a farming question."}
  catch(e){document.getElementById("answer").textContent="Could not save the AI server address on this device."}
 }
 function offlineAnswer(q){
@@ -740,7 +742,6 @@ function forceOfflineAnswer(){
  const q=document.getElementById("question").value.trim();
  const out=document.getElementById("answer");
  if(!q){out.textContent="Please type a farming question first.";return;}
- try{localStorage.removeItem("kb_ai_endpoint");document.getElementById("aiEndpoint").value="";}catch(e){}
  out.textContent=offlineAnswer(q);
 }
 async function ask(){
@@ -751,15 +752,19 @@ async function ask(){
  if(!endpoint){out.textContent="Live AI is not connected on this device yet. The app is using its offline knowledge library below. To enable live AI, paste your deployed secure Worker URL ending in /chat into the AI engine connection URL field and tap Save AI connection.\n\n"+offlineAnswer(q);document.getElementById("aiEndpoint").focus();return;}
  out.textContent=lang==="ur"?"آپ کے سوال کا جواب تیار ہو رہا ہے…":lang==="ks"?"تُہُند سوال جواب تیار گژھان چھُ…":"Trying the live AI engine…";
  const buttons=document.querySelectorAll('#assistant button');buttons.forEach(b=>b.disabled=true);
+ if(q.length>4000){out.textContent="Please keep your question under 4,000 characters.";buttons.forEach(b=>b.disabled=false);return;}
+ let requestTimer;
+ const controller=new AbortController();
  try{
-  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,language:lang})});
+  requestTimer=setTimeout(()=>controller.abort(),30000);
+  const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,language:lang}),signal:controller.signal});
   const data=await response.json().catch(()=>({}));
   if(!response.ok)throw new Error(data.error||("AI server returned "+response.status));
-  if(!data.reply)throw new Error("The AI server returned an empty answer.");
+  if(typeof data.reply!=="string"||!data.reply.trim())throw new Error("The AI server returned an empty answer.");
   out.textContent=data.reply;
  }catch(err){
-  out.textContent="Live AI is not reachable right now. Here is the offline guidance instead:\n\n"+offlineAnswer(q);
- }finally{buttons.forEach(b=>b.disabled=false)}
+  out.textContent=(err&&err.name==="AbortError"?"The AI request timed out. ":"Live AI is not reachable right now. ")+"Here is the offline guidance instead:\n\n"+offlineAnswer(q);
+ }finally{if(requestTimer)clearTimeout(requestTimer);buttons.forEach(b=>b.disabled=false)}
 }
 function clearAnswer(){document.getElementById("question").value="";document.getElementById("answer").textContent=tr("answerDefault")}
 function showRegistration(){document.getElementById("registration").classList.remove("hidden");document.getElementById("registration").scrollIntoView({behavior:"smooth"})}
