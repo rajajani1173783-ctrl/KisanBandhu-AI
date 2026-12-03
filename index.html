@@ -700,10 +700,11 @@ function useWeatherLocation(){
  navigator.geolocation.getCurrentPosition(p=>{const val=p.coords.latitude.toFixed(4)+","+p.coords.longitude.toFixed(4),s=document.getElementById("weatherLocation");let o=Array.from(s.options).find(x=>x.value===val);if(!o){o=document.createElement("option");o.value=val;o.textContent="My phone location";s.appendChild(o);}s.value=val;loadWeather();},()=>{status.textContent="Location unavailable. Please choose a town from the list.";},{timeout:10000,maximumAge:600000});
 }
 function quick(topic){document.getElementById("question").value=topic==="apple"?"How should I care for my apple orchard?":topic==="disease"?"My crop has disease symptoms. What should I check?":topic==="water"?"How should I manage irrigation?":topic==="weather"?"What weather precautions should farmers take?":"How can I improve soil health?";document.getElementById("assistant").scrollIntoView({behavior:"smooth"});ask()}
-function getAIEndpoint(){try{return localStorage.getItem("kb_ai_endpoint")|| (window.location.origin+"/api/chat")}catch(e){return window.location.origin+"/api/chat"}}
+function getAIEndpoint(){const fallback="https://kisanbandhuai-nine.vercel.app/api/chat";try{const saved=localStorage.getItem("kb_ai_endpoint");return saved&&saved.startsWith("https://")?saved:fallback}catch(e){return fallback}}
 function saveAIEndpoint(){
  const field=document.getElementById("aiEndpoint");
- const value=field.value.trim();
+ const value=(field.value.trim()||"https://kisanbandhuai-nine.vercel.app/api/chat");
+ field.value=value;
  let parsed;
  try{parsed=new URL(value);}catch(e){}
  if(!parsed||parsed.protocol!=="https:"||!parsed.hostname||parsed.username||parsed.password||parsed.hash){
