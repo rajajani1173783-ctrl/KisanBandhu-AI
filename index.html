@@ -61,7 +61,7 @@ body.kb-authenticated #kbEmailPanel{display:none!important}
 </head>
 <body>
 <header><div class="top"><div><div class="brand" data-i18n="title">🌱 KisanBandhu AI</div><div class="zs-logo" aria-label="ZS logo">ZS</div><p class="tag" data-i18n="tagline">Your smart farming companion</p></div>
-<label><span class="small" style="color:#fff" data-i18n="language">Language</span><br><select id="language" aria-label="Select language" onchange="window.setLanguage(this.value)"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="ks">کٲشُر</option></select><span id="languageStatus" class="small" style="display:block;color:#fff;min-height:16px"></span></label></div></header>
+<label><span class="small" style="color:#fff" data-i18n="language">Language</span><br><select id="language" aria-label="Select language" onchange="window.setLanguage(this.value)"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="ks">کٲشُر</option><option value="doi">डोगरी</option></select><span id="languageStatus" class="small" style="display:block;color:#fff;min-height:16px"></span></label></div></header>
 <main>
 
 <section id="kbWelcomeSplash" aria-label="KisanBandhu AI welcome">
@@ -318,6 +318,73 @@ Object.assign(UI_TRANSLATIONS.ks, {
   "High-density plantation": "ہائی ڈینسٹی باغبانی"
 });
 
+
+// KISANBANDHU COMPLETE CORE UI TRANSLATIONS — Hindi, Urdu, Kashmiri and Dogri
+// Existing English fallback and app features remain unchanged.
+UI_TRANSLATIONS.doi = {
+"Language":"भाशा","Welcome to KisanBandhu AI":"किसानबंधु AI च आपका स्वागत ऐ",
+"Your smart farming companion":"तुहाड़ा स्मार्ट खेती साथी","Created by":"बनाया गेआ",
+"Continue to email login":"ईमेल लॉगिन आस्तै अग्गें जाओ","✉️ Email verification login":"✉️ ईमेल तसदीक लॉगिन",
+"Use your email address and password. We will send a verification link to your inbox; open that link, then log in here. No mobile OTP is required.":"अपना ईमेल पता ते पासवर्ड बरतो। अस तुंदे इनबॉक्स च तसदीक लिंक भेजगे। उस लिंक गी खोलियै इत्थै लॉगिन करो। मोबाइल OTP दी लोड़ नेईं ऐ।",
+"Email address":"ईमेल पता","Password":"पासवर्ड","Create account":"खाता बनाओ","Log in":"लॉगिन करो",
+"Forgot password?":"पासवर्ड भुल्ली गे?","New accounts must verify their email address before entering the app.":"नमें खाते गी ऐप च दाखल होने थमां पैहले ईमेल तसदीक करनी होग।",
+"Email login is ready.":"ईमेल लॉगिन तैयार ऐ।","Enter a valid email address.":"सही ईमेल पता दर्ज करो।",
+"Password must contain at least 6 characters.":"पासवर्ड च घट्टो-घट्ट 6 अक्षर होने चाहिदे।",
+"Account created. Check your inbox (and spam folder) and verify your email, then log in.":"खाता बन गया। इनबॉक्स (ते स्पैम फोल्डर) च ईमेल तसदीक करो, फ्ही लॉगिन करो।",
+"Login successful.":"लॉगिन सफल रेहा।","Please verify your email first. We have sent another verification link.":"पहले अपना ईमेल तसदीक करो। अस इक होर लिंक भेजेआ ऐ।",
+"Password-reset link sent. Check your inbox and spam folder.":"पासवर्ड रीसेट लिंक भेजी गेई। इनबॉक्स ते स्पैम फोल्डर च चेक करो।",
+"You are signed in with a verified email.":"तुसीं तसदीकशुदा ईमेल कन्नै लॉगिन ओ।","You have signed out.":"तुसीं लॉगआउट करी लैता।",
+"Assalamu Alaikum, Farmer!":"अस्सलामु अलैकुम, किसान भाई!","Practical guidance for crops, apple orchards, irrigation and common plant problems.":"फसलां, सेब दे बाग, सिंचाई ते पौधें दी आम समस्याएं आस्तै व्यावहारिक सलाह।",
+"Ask the farming assistant":"खेती सहायक कन्नै पुच्छो","Install app":"ऐप इंस्टॉल करो","Explore services":"सेवाएं दिक्खो",
+"Apple orchard":"सेब दा बाग","Crop health":"फसल दी सेहत","Irrigation":"सिंचाई","Live weather":"मौसम दी जानकारी",
+"Farmer registration":"किसान रजिस्ट्रेशन","Soil and nutrition":"मिट्टी ते पोषण","Seasonal orchard care":"मौसम दे हिसाब कन्नै बाग दी देखभाल",
+"Common symptoms and first steps":"आम लक्षण ते पैहले कदम","Water and soil moisture advice":"पानी ते मिट्टी दी नमी बारे सलाह",
+"Save your farm details on this device":"अपने खेत दी जानकारी इस डिवाइस च सेव करो",
+"🌦️ Live weather forecast":"🌦️ लाइव मौसम दा हाल","Current conditions and a 7-day forecast for your area.":"तुंदे इलाके दा अज्ज दा मौसम ते अगले 7 दिनें दा अनुमान",
+"Select location":"जगह चुनो","Refresh weather":"मौसम अपडेट करो","Use my phone location":"मेरे फोन दी लोकेशन बरतो",
+"📚 Kashmir Farmer Knowledge Centre":"📚 कश्मीर किसान ज्ञान केंद्र","Seasonal work":"मौसमी कम्म","New orchard":"नमां बाग",
+"High-density plantation":"हाई डेंसिटी बागवानी","Fertilizer & nutrition":"खाद ते पोषण","Diseases & pests":"बमारियां ते कीड़े",
+"Spray safety":"स्प्रे सुरक्षा","Water management":"पानी दा प्रबंधन","Harvest & storage":"तुड़ाई ते भंडारण",
+"🍎🥕 Fruit & Vegetable Crop Library":"🍎🥕 फल ते सब्जी फसल लाइब्रेरी","All crops":"सारी फसलां","Fruits":"फल","Vegetables":"सब्जियां",
+"Search any fruit or vegetable...":"कोई फल जां सब्जी खोजो","Crop name":"फसल दा नां","Created by Zulkarnane Sajad":"ज़ुलक़रनैन सज्जाद आसेआ बनाया गेआ"
+};
+Object.assign(UI_TRANSLATIONS.hi, {
+"Welcome to KisanBandhu AI":"किसानबंधु AI में आपका स्वागत है","Created by":"निर्माता",
+"Continue to email login":"ईमेल लॉगिन पर आगे बढ़ें","✉️ Email verification login":"✉️ ईमेल सत्यापन लॉगिन",
+"Use your email address and password. We will send a verification link to your inbox; open that link, then log in here. No mobile OTP is required.":"अपना ईमेल पता और पासवर्ड दर्ज करें। आपके इनबॉक्स में सत्यापन लिंक भेजा जाएगा। लिंक खोलकर यहाँ लॉगिन करें। मोबाइल OTP की आवश्यकता नहीं है।",
+"Email address":"ईमेल पता","Password":"पासवर्ड","Create account":"खाता बनाएँ","Log in":"लॉगिन करें","Forgot password?":"पासवर्ड भूल गए?",
+"New accounts must verify their email address before entering the app.":"ऐप में प्रवेश से पहले नए खातों को ईमेल सत्यापित करना होगा।",
+"Email login is ready.":"ईमेल लॉगिन तैयार है।","Enter a valid email address.":"सही ईमेल पता दर्ज करें।",
+"Password must contain at least 6 characters.":"पासवर्ड में कम से कम 6 अक्षर होने चाहिए।",
+"Login successful.":"लॉगिन सफल हुआ।","Please verify your email first. We have sent another verification link.":"पहले अपना ईमेल सत्यापित करें। हमने एक और लिंक भेजा है।",
+"Password-reset link sent. Check your inbox and spam folder.":"पासवर्ड रीसेट लिंक भेज दिया गया है। इनबॉक्स और स्पैम फ़ोल्डर देखें।",
+"You are signed in with a verified email.":"आप सत्यापित ईमेल से लॉगिन हैं।","You have signed out.":"आप लॉगआउट हो गए हैं।"
+});
+Object.assign(UI_TRANSLATIONS.ur, {
+"Welcome to KisanBandhu AI":"کسان بندھو AI میں خوش آمدید","Created by":"تیار کردہ",
+"Continue to email login":"ای میل لاگ اِن کے لیے آگے بڑھیں","✉️ Email verification login":"✉️ ای میل تصدیق کے ذریعے لاگ اِن",
+"Use your email address and password. We will send a verification link to your inbox; open that link, then log in here. No mobile OTP is required.":"اپنا ای میل پتہ اور پاس ورڈ درج کریں۔ آپ کے اِن باکس میں تصدیقی لنک بھیجا جائے گا۔ لنک کھول کر یہاں لاگ اِن کریں۔ موبائل OTP کی ضرورت نہیں۔",
+"Email address":"ای میل پتہ","Password":"پاس ورڈ","Create account":"اکاؤنٹ بنائیں","Log in":"لاگ اِن کریں","Forgot password?":"پاس ورڈ بھول گئے؟",
+"New accounts must verify their email address before entering the app.":"ایپ میں داخل ہونے سے پہلے نئے اکاؤنٹس کو ای میل کی تصدیق کرنا ہوگی۔",
+"Email login is ready.":"ای میل لاگ اِن تیار ہے۔","Enter a valid email address.":"درست ای میل پتہ درج کریں۔",
+"Password must contain at least 6 characters.":"پاس ورڈ کم از کم 6 حروف پر مشتمل ہونا چاہیے۔",
+"Login successful.":"لاگ اِن کامیاب ہوگیا۔","Please verify your email first. We have sent another verification link.":"پہلے اپنا ای میل تصدیق کریں۔ ہم نے ایک اور لنک بھیجا ہے۔",
+"Password-reset link sent. Check your inbox and spam folder.":"پاس ورڈ ری سیٹ لنک بھیج دیا گیا ہے۔ اِن باکس اور اسپام فولڈر دیکھیں۔",
+"You are signed in with a verified email.":"آپ تصدیق شدہ ای میل کے ساتھ لاگ اِن ہیں۔","You have signed out.":"آپ لاگ آؤٹ ہوگئے ہیں۔"
+});
+Object.assign(UI_TRANSLATIONS.ks, {
+"Welcome to KisanBandhu AI":"کسان بندھو AI منز تُہند استقبال","Created by":"تخلیق",
+"Continue to email login":"ای میل لاگ اِن خٲطرٕ پتہٕ وُچھو","✉️ Email verification login":"✉️ ای میل تصدیق لاگ اِن",
+"Use your email address and password. We will send a verification link to your inbox; open that link, then log in here. No mobile OTP is required.":"پنٛنہِ ای میل پتہٕ تہٕ پاس ورڈ دِیو۔ تُہند اِن باکسس منز تصدیقی لنک یِیہِ۔ لنک کھولِتھ اَتھۍ لاگ اِن کریو۔ موبائل OTP چھُنہٕ لازمی۔",
+"Email address":"ای میل پتہٕ","Password":"پاس ورڈ","Create account":"اکاؤنٹ بناوِیو","Log in":"لاگ اِن کریو","Forgot password?":"پاس ورڈ بُھلِو؟",
+"New accounts must verify their email address before entering the app.":"ایپ منز داخل گژھنہٕ برونہہ نَو اکاؤنٹ ای میل تصدیق کرُن لازمی چھُ۔",
+"Email login is ready.":"ای میل لاگ اِن تیار چھُ۔","Enter a valid email address.":"درست ای میل پتہٕ لیکھیو۔",
+"Password must contain at least 6 characters.":"پاس ورڈس منز کم از کم 6 حرف گژھن لازمی چھِ۔",
+"Login successful.":"لاگ اِن کامیاب گوو۔","Please verify your email first. We have sent another verification link.":"گوڈٕ پنٛنہِ ای میل تصدیق کریو۔ اَسہِ اکھ تہِ لنک سوزمُت چھُ۔",
+"Password-reset link sent. Check your inbox and spam folder.":"پاس ورڈ ری سیٹ لنک سوزنہٕ آمُت۔ اِن باکس تہٕ اسپام فولڈر وُچھو۔",
+"You are signed in with a verified email.":"تُہۍ تصدیق شدہ ای میل سٟتۍ لاگ اِن چھِو۔","You have signed out.":"تُہۍ لاگ آؤٹ گوٚو۔"
+});
+
 let lang="en";
 function tr(k){return (T[lang]&&T[lang][k])||T.en[k]||k}
 const originalPageText=new WeakMap();
@@ -329,7 +396,7 @@ function translatePage(root){
  while((node=walker.nextNode())){const p=node.parentElement;if(!node.nodeValue||!node.nodeValue.trim()||!p||p.closest("script,style,noscript,textarea,input,select,option,code,pre,[data-i18n]"))continue;let state=originalPageText.get(node),current=node.nodeValue;if(!state){state={original:current,last:current};originalPageText.set(node,state);}else if(current!==state.last){state.original=current;state.last=current;}const original=state.original,translated=code==="en"?original:(dict[original.trim()]||original);if(current!==translated)node.nodeValue=translated;state.last=translated;}
  document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(el=>{if(!el.dataset.kbOriginalPlaceholder)el.dataset.kbOriginalPlaceholder=el.getAttribute("placeholder")||"";const original=el.dataset.kbOriginalPlaceholder;el.setAttribute("placeholder",code==="en"?original:(dict[original]||original));});
 }
-function setLanguage(v){const code=String(v||"en");lang=code;document.documentElement.lang=code;document.documentElement.dir=["ar","fa","ur","ks","ps","sd","ug","yi"].includes(code)?"rtl":"ltr";try{localStorage.setItem("kb_lang",code)}catch(e){}const selector=document.getElementById("language");if(selector&&selector.value!==code)selector.value=code;translatePage();const status=document.getElementById("languageStatus");const coverage={en:"Language: English",ur:"Urdu translations applied where available; unmatched text remains English.",hi:"Hindi translations applied where available; unmatched text remains English.",ks:"Kashmiri translations applied where available; unmatched text remains English."};if(status)status.textContent=coverage[code]||"Available translations applied; some content may remain in English.";}
+function setLanguage(v){const code=String(v||"en");lang=code;document.documentElement.lang=code;document.documentElement.dir=["ar","fa","ur","ks","ps","sd","ug","yi"].includes(code)?"rtl":"ltr";try{localStorage.setItem("kb_lang",code)}catch(e){}const selector=document.getElementById("language");if(selector&&selector.value!==code)selector.value=code;translatePage();const status=document.getElementById("languageStatus");const coverage={en:"Language: English",ur:"اردو ترجمہ جہاں دستیاب ہو لاگو کیا گیا ہے۔",hi:"हिंदी अनुवाद उपलब्ध स्थानों पर लागू है।",ks:"کٲشُر ترجمہ یتھ دستیاب چھُ لاگو۔",doi:"डोगरी अनुवाद उपलब्ध जगहें पर लागू ऐ।"};if(status)status.textContent=coverage[code]||"Available translations applied; some content may remain in English.";}
 window.setLanguage=setLanguage;
 const kbLanguageObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===Node.ELEMENT_NODE)translatePage(node);else if(node.nodeType===Node.TEXT_NODE)translatePage(node.parentElement||document);})));kbLanguageObserver.observe(document.body,{childList:true,subtree:true});
 
