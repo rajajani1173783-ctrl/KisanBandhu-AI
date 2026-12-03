@@ -57,9 +57,10 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
   <p>Sign in securely with a one-time password (OTP) sent by SMS.</p>
   <div id="kbOtpSignedOut">
     <div class="kb-auth-row">
-      <input id="kbOtpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" aria-label="Mobile number with country code">
+      <input id="kbOtpPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number" aria-label="10-digit Indian mobile number">
       <button type="button" id="kbOtpSend">Send OTP</button>
     </div>
+    <small class="kb-auth-hint">India country code +91 is added automatically.</small>
     <div id="kbOtpCodeWrap">
       <div class="kb-auth-row">
         <input id="kbOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP" aria-label="6-digit OTP">
@@ -708,9 +709,13 @@ if (sendBtn && verifyBtn && phoneInput && codeInput) {
   }
   sendBtn.addEventListener("click", async () => {
     if (!auth) return;
-    const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
-    if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
-      showOtpStatus("Enter a valid mobile number with country code, e.g. +919876543210.", true);
+    const enteredPhone = phoneInput.value.trim().replace(/[\s()-]/g, "");
+    const digits = enteredPhone.replace(/\D/g, "");
+    const phone = digits.length === 10
+      ? "+91" + digits
+      : (digits.length === 12 && digits.startsWith("91") ? "+" + digits : enteredPhone);
+    if (!/^\+91[6-9]\d{9}$/.test(phone)) {
+      showOtpStatus("Enter a valid 10-digit Indian mobile number.", true);
       return;
     }
     sendBtn.disabled = true;
