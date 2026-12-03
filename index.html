@@ -305,7 +305,7 @@ function cropImageUrl(x,width){
 function renderCropLibrary(){
  const q=(document.getElementById("cropSearch").value||"").toLowerCase().trim();
  const category=document.getElementById("cropCategory").value;
- const filtered=cropLibrary.filter(x=>(category==="all"||x.type===category)&&(x.name.toLowerCase().includes(q)||x.guide.toLowerCase().includes(q)||x.season.toLowerCase().includes(q)));
+ const filtered=cropLibrary.filter(x=>{const d=cropDetailsFor(x);return (category==="all"||x.type===category)&&(!q||[x.name,x.guide,x.season,d.disease||"",d.pest||""].join(" ").toLowerCase().includes(q));});
  document.getElementById("cropGrid").innerHTML=filtered.map(x=>{
   const idx=cropLibrary.indexOf(x),emoji=cropEmoji(x.name,x.type);
   return '<button class="card crop-card" onclick="showCropDetail('+idx+')"><img class="crop-thumb" src="'+cropImageUrl(x,320)+'" alt="'+escapeHTML(x.name)+'" loading="lazy" onerror="this.style.display=\'none\'"><span class="crop-emoji">'+emoji+'</span><h3>'+escapeHTML(x.name)+'</h3><p>'+(x.type==="fruit"?"Fruit":"Vegetable")+'</p></button>';
@@ -551,4 +551,5 @@ async function installKisanBandhu(){const status=document.getElementById("instal
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").then(()=>{const status=document.getElementById("installStatus");if(status)status.textContent="App-ready: you can install KisanBandhu from the Install app button or browser menu.";}).catch(()=>{}));}
 </script>
 <script src="./expanded-library.js"></script>
+<script src="./feature-pack.js?v=1"></script>
 </body></html>
