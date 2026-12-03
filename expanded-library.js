@@ -67,6 +67,41 @@
       calendar:"Before planting: rotate crops and use healthy seed/planting material. Establishment: manage weeds, drainage and moisture. Active growth: scout weekly and follow local advisories. Harvest: pick at the correct maturity and remove diseased residues as advised."
     };
   }
+  // Crop-specific profiles for the core catalogue (monitoring guidance, not spray prescriptions).
+  const coreProfiles = {
+    apple:["Apple scab, powdery mildew, Alternaria leaf blotch, collar/root rot","Aphids, European red mite, woolly apple aphid, leaf rollers and borers"],
+    pear:["Pear scab, fire blight-like symptoms, leaf spot and fruit rots","Pear psylla, aphids, scale insects and codling-moth-type fruit pests"],
+    peach:["Peach leaf curl, brown rot, shot-hole and bacterial canker","Aphids, peach twig borer, fruit flies and mites"],
+    plum:["Brown rot, plum leaf spot, cankers and fruit rots","Aphids, plum fruit moth, scale insects and borers"],
+    cherry:["Bacterial canker, leaf spot, brown rot and fruit cracking-associated rots","Cherry fruit fly, aphids, mites and fruit-feeding birds"],
+    apricot:["Brown rot, shot-hole, bacterial canker and gummosis","Aphids, fruit borers, mites and fruit flies"],
+    walnut:["Walnut blight, anthracnose, root rot and leaf spot","Aphids, walnut husk fly, bark beetles and defoliating caterpillars"],
+    almond:["Shot-hole, blossom blight, brown rot and bacterial canker","Aphids, mites, borers and navel orangeworm-type kernel pests"],
+    grape:["Downy mildew, powdery mildew, Botrytis bunch rot and anthracnose","Thrips, mealybugs, mites and grape berry moth-type pests"],
+    strawberry:["Grey mould, powdery mildew, anthracnose and crown/root rot","Two-spotted spider mites, aphids, thrips and slugs"],
+    potato:["Late blight, early blight, black scurf and bacterial wilt","Aphids, cutworms, potato tuber moth and hadda beetle"],
+    tomato:["Early blight, late blight, bacterial wilt, leaf curl virus and fruit rot","Fruit borer, whiteflies, aphids, thrips and leaf miners"],
+    onion:["Purple blotch, downy mildew, Stemphylium blight and basal rot","Thrips, onion maggot and cutworms"],
+    garlic:["Purple blotch, rust, downy mildew and basal rot","Thrips, mites and onion maggot"],
+    cabbage:["Black rot, clubroot, downy mildew and Alternaria leaf spot","Diamondback moth, cabbage butterfly, aphids and cutworms"],
+    cauliflower:["Black rot, clubroot, downy mildew and damping-off","Diamondback moth, cabbage butterfly, aphids and cutworms"],
+    broccoli:["Downy mildew, black rot, Alternaria leaf spot and clubroot","Diamondback moth, cabbage butterfly, aphids and flea beetles"],
+    peas:["Powdery mildew, downy mildew, Ascochyta blight and root rot","Pea aphid, pod borer, leaf miner and cutworms"],
+    "french bean":["Anthracnose, bacterial blight, rust and bean common mosaic symptoms","Aphids, whiteflies, pod borers and spider mites"],
+    carrot:["Alternaria leaf blight, cavity spot and soft rot","Carrot rust fly, aphids and root-knot nematodes"],
+    cucumber:["Downy mildew, powdery mildew, angular leaf spot and mosaic virus symptoms","Aphids, whiteflies, cucumber beetles and spider mites"],
+    brinjal:["Phomopsis blight, bacterial wilt and fruit rot","Shoot and fruit borer, jassids, whiteflies and mites"],
+    capsicum:["Anthracnose, Phytophthora blight, bacterial spot and blossom-end rot","Thrips, aphids, whiteflies and mites"],
+    chilli:["Anthracnose/fruit rot, leaf curl virus, powdery mildew and damping-off","Thrips, mites, aphids, whiteflies and fruit borers"]
+  };
+  for(const [name, pair] of Object.entries(coreProfiles)){
+    profileMap[name] = {
+      fert:"Use soil testing and the current crop-specific SKUAST-K package of practices. Adjust nutrient source, dose and timing to soil status, crop age and growth stage; avoid blanket fertilizer doses.",
+      disease:pair[0]+". Compare several plants, inspect both leaf surfaces and note recent weather; confirm diagnosis before treatment.",
+      pest:pair[1]+". Scout regularly, identify the insect and life stage, conserve beneficial organisms and use integrated pest management.",
+      calendar:"Before planting: rotate crops and use healthy seed or planting material. Establishment: manage weeds, drainage and moisture. Active growth: inspect crops at least weekly and follow local advisories. Harvest: pick at correct maturity and remove diseased residues as advised."
+    };
+  }
   const oldDetails = cropDetailsFor;
   cropDetailsFor = function(x){
     const specific = profileMap[(x.name||"").toLowerCase()];
