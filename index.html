@@ -709,6 +709,11 @@ if (sendBtn && verifyBtn && phoneInput && codeInput) {
         return null;
       });
       auth = getAuth(app);
+      // Require a fresh OTP verification on every page/app launch.
+      // Wait for Firebase to restore any saved session, then clear it before
+      // registering the UI listener so the dashboard never flashes first.
+      await auth.authStateReady();
+      await signOut(auth);
       onAuthStateChanged(auth, user => {
         if (user) {
           analyticsReady.then(analytics => {
