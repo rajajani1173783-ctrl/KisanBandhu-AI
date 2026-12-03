@@ -61,7 +61,7 @@ body.kb-authenticated #kbEmailPanel{display:none!important}
 </head>
 <body>
 <header><div class="top"><div><div class="brand" data-i18n="title">🌱 KisanBandhu AI</div><div class="zs-logo" aria-label="ZS logo">ZS</div><p class="tag" data-i18n="tagline">Your smart farming companion</p></div>
-<label><span class="small" style="color:#fff" data-i18n="language">Language</span><br><select id="language" aria-label="Select language" onchange="window.setLanguage(this.value)"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="ks">کٲشُر</option><option value="doi">डोगरी</option></select><span id="languageStatus" class="small" style="display:block;color:#fff;min-height:16px"></span></label></div></header>
+<label><span class="small" style="color:#fff" data-i18n="language">Language</span><br><select id="language" aria-label="Select language" onchange="window.setLanguage(this.value)"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="ks">کٲشُر</option><option value="doi">डोगरी</option></select><span id="languageStatus" class="small" style="display:block;color:#fff;min-height:16px"></span></label><button type="button" id="kbHeaderSignOut" class="secondary hidden" data-i18n="Logout" style="white-space:nowrap">Logout</button></div></header>
 <main>
 
 <section id="kbWelcomeSplash" aria-label="KisanBandhu AI welcome">
@@ -772,6 +772,7 @@ const welcomeSplash = document.getElementById("kbWelcomeSplash");
 const welcomeContinue = document.getElementById("kbWelcomeContinue");
 const emailPanel = document.getElementById("kbEmailPanel");
 const appContent = document.getElementById("kbAppContent");
+const headerSignOut = document.getElementById("kbHeaderSignOut");
 
 function setStatus(message, isError = false) {
   if (!statusEl) return;
@@ -904,6 +905,7 @@ try {
     if (welcomeSplash && isSignedIn) welcomeSplash.hidden = true;
     if (emailPanel) emailPanel.hidden = isSignedIn;
     document.body.classList.toggle("kb-authenticated", isSignedIn);
+    if (headerSignOut) headerSignOut.classList.toggle("hidden", !isSignedIn);
     document.getElementById("kbEmailUser").textContent = verifiedUser?.email || "";
     if (isSignedIn) {
       setStatus("You are signed in with a verified email.");
@@ -913,14 +915,20 @@ try {
     }
   });
 
-  document.getElementById("kbEmailSignOut").addEventListener("click", async () => {
+  async function performSignOut() {
     try {
       await signOut(auth);
       setStatus("You have signed out.");
     } catch (error) {
       setStatus(friendlyError(error), true);
     }
-  });
+  }
+  document.getElementById("kbEmailSignOut").addEventListener("click", performSignOut);
+  if (headerSignOut) headerSignOut.addEventListener("click", performSignOut);
+
+  /* Previous sign-out handler replaced by the shared handler. */
+  /*
+  */
 } catch (error) {
   setStatus("Firebase setup error: " + (error.message || error), true);
   console.error(error);
