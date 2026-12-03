@@ -32,12 +32,50 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .crop-card{overflow:hidden;text-align:center;padding:0 0 12px}.crop-thumb{display:block;width:100%;height:130px;object-fit:cover;background:#eef3e8}.crop-emoji{display:block;font-size:25px;margin:8px 0 2px}.crop-card h3,.crop-card p{margin-left:10px;margin-right:10px}.crop-detail-photo{position:relative;margin:0 0 14px}.crop-detail-photo img{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px}.crop-detail-photo span{display:block;font-size:26px;margin-top:6px}.spray-record{background:#f7fbf7;border:1px solid #dce9df;border-radius:12px;padding:14px;margin:10px 0}.spray-dose{font-weight:700;color:#145b3e}.spray-warning{background:#fff7e7;border:1px solid #f0d69a;padding:12px;border-radius:10px;font-size:13px}.spray-meta{font-size:12px;color:#65766a}
 
+
+/* KisanBandhu mobile OTP sign-in */
+.kb-auth{background:#fff;border:1px solid #dce9df;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 4px 16px #00000008}
+.kb-auth h2{margin:0 0 8px;color:#145b3e}.kb-auth p{color:#63766a;margin:0 0 14px}
+.kb-auth .kb-auth-row{display:flex;gap:9px;flex-wrap:wrap}
+.kb-auth input{min-width:0;flex:1;padding:12px;border:1px solid #cbd9ce;border-radius:10px}
+.kb-auth button{border:0;border-radius:10px;padding:12px 16px;background:#176b4d;color:#fff;font-weight:700;cursor:pointer}
+.kb-auth button.secondary{background:#eaf3ec;color:#145b3e}
+.kb-auth button:disabled{opacity:.55;cursor:not-allowed}
+#kbOtpStatus{display:block;margin-top:12px;min-height:20px;color:#145b3e}
+#kbOtpCodeWrap{display:none;margin-top:12px}
+#kbOtpUser{font-size:13px;color:#63766a;margin-top:8px}
+
 </style>
 </head>
 <body>
 <header><div class="top"><div><div class="brand" data-i18n="title">🌱 KisanBandhu AI</div><div class="zs-logo" aria-label="ZS logo">ZS</div><p class="tag" data-i18n="tagline">Your smart farming companion</p></div>
 <label><span class="small" style="color:#fff" data-i18n="language">Language</span><br><select id="language" aria-label="Select language" onchange="window.setLanguage(this.value)"><option value="en">English</option><option value="hi">हिन्दी</option><option value="ur">اردو</option><option value="ks">کٲشُر</option></select><span id="languageStatus" class="small" style="display:block;color:#fff;min-height:16px"></span></label></div></header>
 <main>
+
+<section class="kb-auth" id="kbOtpPanel" aria-labelledby="kbOtpTitle">
+  <h2 id="kbOtpTitle">📱 Mobile number login</h2>
+  <p>Sign in securely with a one-time password (OTP) sent by SMS.</p>
+  <div id="kbOtpSignedOut">
+    <div class="kb-auth-row">
+      <input id="kbOtpPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 98765 43210" aria-label="Mobile number with country code">
+      <button type="button" id="kbOtpSend">Send OTP</button>
+    </div>
+    <div id="kbOtpCodeWrap">
+      <div class="kb-auth-row">
+        <input id="kbOtpCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit OTP" aria-label="6-digit OTP">
+        <button type="button" id="kbOtpVerify">Verify OTP</button>
+      </div>
+    </div>
+  </div>
+  <div id="kbOtpSignedIn" hidden>
+    <strong>Signed in successfully.</strong>
+    <div id="kbOtpUser"></div>
+    <button type="button" class="secondary" id="kbOtpSignOut">Sign out</button>
+  </div>
+  <div id="kbOtpRecaptcha"></div>
+  <span id="kbOtpStatus" role="status" aria-live="polite">OTP sign-in needs Firebase configuration before SMS can be sent.</span>
+</section>
+
 <section class="creator" aria-label="App creator"><div id="creatorFallback" class="creator-photo creator-fallback" aria-hidden="true">ZS</div><img id="creatorPhoto" class="creator-photo hidden" src="creator.jpg" alt="Photograph of Zulkarnane Sajad" onload="this.classList.remove('hidden');document.getElementById('creatorFallback').classList.add('hidden')" onerror="this.classList.add('hidden')"><div><h2>Created by Zulkarnane Sajad</h2><p>Founder &amp; Creator of KisanBandhu AI</p><p>Building practical digital support for farmers of Jammu &amp; Kashmir.</p></div></section>
 <section class="welcome"><h2 data-i18n="hello">Assalamu Alaikum, Farmer!</h2><p class="muted" data-i18n="intro">Practical guidance for crops, apple orchards, irrigation and common plant problems.</p><div class="actions"><button onclick="document.getElementById('question').focus()" data-i18n="askNow">Ask the farming assistant</button><button type="button" class="secondary" id="installApp" onclick="installKisanBandhu()">📲 Install app</button></div><p class="small" id="installStatus" aria-live="polite">Install KisanBandhu on your phone for an app-like experience.</p></section>
 <h2 data-i18n="services">Explore services</h2>
@@ -592,5 +630,103 @@ async function installKisanBandhu(){const status=document.getElementById("instal
 if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>{reg.update().catch(()=>{});const status=document.getElementById("installStatus");if(status)status.textContent="App-ready: latest version check completed. You can install KisanBandhu from the Install app button or browser menu.";}).catch(()=>{}));}
 </script>
 
+
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+
+// Add your Firebase Web App config here. Never put service-account credentials here.
+const firebaseConfig = {
+  apiKey: "YOUR_FIREBASE_WEB_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_FIREBASE_APP_ID"
+};
+const otpStatus = document.getElementById("kbOtpStatus");
+const sendBtn = document.getElementById("kbOtpSend");
+const verifyBtn = document.getElementById("kbOtpVerify");
+const phoneInput = document.getElementById("kbOtpPhone");
+const codeInput = document.getElementById("kbOtpCode");
+const codeWrap = document.getElementById("kbOtpCodeWrap");
+const signedOut = document.getElementById("kbOtpSignedOut");
+const signedIn = document.getElementById("kbOtpSignedIn");
+let confirmation = null;
+let verifier = null;
+let auth = null;
+
+function showOtpStatus(message, isError=false) {
+  if (!otpStatus) return;
+  otpStatus.textContent = message;
+  otpStatus.style.color = isError ? "#b42318" : "#145b3e";
+}
+function configured() {
+  return firebaseConfig.apiKey !== "YOUR_FIREBASE_WEB_API_KEY" &&
+    firebaseConfig.projectId !== "YOUR_PROJECT_ID" &&
+    firebaseConfig.appId !== "YOUR_FIREBASE_APP_ID";
+}
+if (sendBtn && verifyBtn && phoneInput && codeInput) {
+  if (!configured()) {
+    sendBtn.disabled = true;
+    verifyBtn.disabled = true;
+    showOtpStatus("Setup required: add Firebase Web App config in index.html, enable Phone sign-in, and authorize this website domain.");
+  } else {
+    try {
+      const app = initializeApp(firebaseConfig);
+      auth = getAuth(app);
+      onAuthStateChanged(auth, user => {
+        signedOut.hidden = !!user;
+        signedIn.hidden = !user;
+        document.getElementById("kbOtpUser").textContent = user ? (user.phoneNumber || "Mobile account") : "";
+        if (user) showOtpStatus("You are signed in.");
+      });
+    } catch (error) {
+      showOtpStatus("Firebase setup error: " + error.message, true);
+    }
+  }
+  sendBtn.addEventListener("click", async () => {
+    if (!auth) return;
+    const phone = phoneInput.value.trim().replace(/[\s()-]/g, "");
+    if (!/^\+[1-9]\d{7,14}$/.test(phone)) {
+      showOtpStatus("Enter a valid mobile number with country code, e.g. +919876543210.", true);
+      return;
+    }
+    sendBtn.disabled = true;
+    try {
+      if (!verifier) verifier = new RecaptchaVerifier(auth, "kbOtpRecaptcha", { size: "normal" });
+      await verifier.render();
+      confirmation = await signInWithPhoneNumber(auth, phone, verifier);
+      codeWrap.style.display = "block";
+      showOtpStatus("OTP sent by SMS. Enter the 6-digit code.");
+    } catch (error) {
+      if (verifier) { try { await verifier.clear(); } catch (_) {} verifier = null; }
+      showOtpStatus("Could not send OTP: " + (error.code || error.message), true);
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+  verifyBtn.addEventListener("click", async () => {
+    if (!confirmation) { showOtpStatus("Request an OTP first.", true); return; }
+    const code = codeInput.value.trim();
+    if (!/^\d{6}$/.test(code)) { showOtpStatus("Enter the 6-digit OTP.", true); return; }
+    verifyBtn.disabled = true;
+    try {
+      await confirmation.confirm(code);
+      confirmation = null;
+      codeInput.value = "";
+      codeWrap.style.display = "none";
+      showOtpStatus("Mobile number verified. You are signed in.");
+    } catch (error) {
+      showOtpStatus("OTP verification failed. Check the code and try again.", true);
+    } finally {
+      verifyBtn.disabled = false;
+    }
+  });
+  document.getElementById("kbOtpSignOut").addEventListener("click", async () => {
+    try { await signOut(auth); showOtpStatus("You have signed out."); }
+    catch (error) { showOtpStatus("Could not sign out: " + error.message, true); }
+  });
+}
+</script>
 
 </body></html>
