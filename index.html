@@ -810,6 +810,8 @@ try {
     signedOut.hidden = isSignedIn;
     signedIn.hidden = !isSignedIn;
     if (appContent) appContent.hidden = !isSignedIn;
+    if (welcomeSplash && isSignedIn) welcomeSplash.hidden = true;
+    if (emailPanel) emailPanel.hidden = isSignedIn;
     document.body.classList.toggle("kb-authenticated", isSignedIn);
     document.getElementById("kbEmailUser").textContent = verifiedUser?.email || "";
     if (isSignedIn) {
