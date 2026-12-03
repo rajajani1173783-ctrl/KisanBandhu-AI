@@ -34,14 +34,14 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 
 
 /* KisanBandhu mobile OTP sign-in */
-.kb-auth{background:#fff;border:1px solid #dce9df;border-radius:18px;padding:20px;margin:18px 0;box-shadow:0 4px 16px #00000008}
-.kb-auth h2{margin:0 0 8px;color:#145b3e}.kb-auth p{color:#63766a;margin:0 0 14px}
+.kb-auth{background:#fff;border:1px solid #dce9df;border-radius:18px;padding:24px;margin:clamp(28px,10vh,90px) auto 24px;max-width:560px;box-shadow:0 8px 28px #173c2418}
+.kb-auth h2{margin:0 0 8px;color:#145b3e;font-size:25px}.kb-auth p{color:#63766a;margin:0 0 14px}
 .kb-auth .kb-auth-row{display:flex;gap:9px;flex-wrap:wrap}
 .kb-auth input{min-width:0;flex:1;padding:12px;border:1px solid #cbd9ce;border-radius:10px}
 .kb-auth button{border:0;border-radius:10px;padding:12px 16px;background:#176b4d;color:#fff;font-weight:700;cursor:pointer}
 .kb-auth button.secondary{background:#eaf3ec;color:#145b3e}
 .kb-auth button:disabled{opacity:.55;cursor:not-allowed}
-#kbOtpStatus{display:block;margin-top:12px;min-height:20px;color:#145b3e}
+.kb-auth-hint{display:block;color:#63766a;font-size:13px;margin-top:4px}#kbOtpStatus{display:block;margin-top:12px;min-height:20px;color:#145b3e}
 #kbOtpCodeWrap{display:none;margin-top:12px}
 #kbOtpUser{font-size:13px;color:#63766a;margin-top:8px}
 
@@ -77,6 +77,7 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
   <span id="kbOtpStatus" role="status" aria-live="polite">OTP sign-in needs Firebase configuration before SMS can be sent.</span>
 </section>
 
+<div id="kbAppContent" hidden>
 <section class="creator" aria-label="App creator"><div id="creatorFallback" class="creator-photo creator-fallback" aria-hidden="true">ZS</div><img id="creatorPhoto" class="creator-photo hidden" src="creator.jpg" alt="Photograph of Zulkarnane Sajad" onload="this.classList.remove('hidden');document.getElementById('creatorFallback').classList.add('hidden')" onerror="this.classList.add('hidden')"><div><h2>Created by Zulkarnane Sajad</h2><p>Founder &amp; Creator of KisanBandhu AI</p><p>Building practical digital support for farmers of Jammu &amp; Kashmir.</p></div></section>
 <section class="welcome"><h2 data-i18n="hello">Assalamu Alaikum, Farmer!</h2><p class="muted" data-i18n="intro">Practical guidance for crops, apple orchards, irrigation and common plant problems.</p><div class="actions"><button onclick="document.getElementById('question').focus()" data-i18n="askNow">Ask the farming assistant</button><button type="button" class="secondary" id="installApp" onclick="installKisanBandhu()">📲 Install app</button></div><p class="small" id="installStatus" aria-live="polite">Install KisanBandhu on your phone for an app-like experience.</p></section>
 <h2 data-i18n="services">Explore services</h2>
@@ -214,6 +215,7 @@ footer{text-align:center;color:#718075;font-size:12px;padding:25px}
 \n<section class="panel" id="assistant"><h2>💬 <span data-i18n="assistant">Ask KisanBandhu</span></h2><p class="muted" data-i18n="prompt">Write your farming question. Example: Why are apple leaves turning yellow?</p>
 <textarea id="question" rows="3" data-i18n-placeholder="placeholder" placeholder="Type your farming question..."></textarea><label for="aiEndpoint"><b>AI engine connection URL</b></label><input id="aiEndpoint" type="url" placeholder="https://your-worker.workers.dev/chat"><div class="actions"><button type="button" class="secondary" onclick="saveAIEndpoint()">Save AI connection</button></div><div class="actions"><button onclick="ask()" data-i18n="send">Get guidance</button><button type="button" class="secondary" onclick="forceOfflineAnswer()">Offline answer</button><button class="secondary" onclick="clearAnswer()" data-i18n="clear">Clear</button></div><div id="answer" aria-live="polite" data-i18n="answerDefault">Your farming guidance will appear here.</div><p class="small" data-i18n="disclaimer">Guidance is general and rule-based, not a diagnosis. Confirm pesticide and fertilizer use with your local agriculture/horticulture officer and product label.</p></section>
 <section class="panel hidden" id="registration"><h2 data-i18n="regTitle">Farmer details</h2><form id="farmerForm"><label data-i18n="farmerName">Your name</label><input id="farmerName" required maxlength="80"><label data-i18n="village">Village / area</label><input id="village" maxlength="100"><label data-i18n="cropType">Main crop / orchard</label><input id="cropType" maxlength="100"><label data-i18n="area">Land area (kanal, optional)</label><input id="area" type="number" min="0" step="0.1"><div class="actions"><button type="submit" data-i18n="save">Save details</button><button type="button" class="secondary" onclick="hideRegistration()" data-i18n="close">Close</button></div></form><div id="saved" class="small" aria-live="polite"></div></section>
+</div>
 </main><footer>© 2026 KisanBandhu AI · <span data-i18n="footer">Built to support farmers</span></footer>
 <script>
 const T={
@@ -700,6 +702,8 @@ if (sendBtn && verifyBtn && phoneInput && codeInput) {
         }
         signedOut.hidden = !!user;
         signedIn.hidden = !user;
+        const appContent = document.getElementById("kbAppContent");
+        if (appContent) appContent.hidden = !user;
         document.getElementById("kbOtpUser").textContent = user ? (user.phoneNumber || "Mobile account") : "";
         if (user) showOtpStatus("You are signed in.");
       });
