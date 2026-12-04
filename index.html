@@ -137,6 +137,11 @@ body.kb-authenticated #kbEmailPanel{display:none!important}
 <button class="card" onclick="showWeather()"><span>🌦️</span><h3 data-i18n="weather">Live weather</h3><p data-i18n="weatherDesc">Current conditions and 7-day forecast</p></button>
 <button class="card" onclick="showRegistration()"><span>🧑‍🌾</span><h3 data-i18n="register">Farmer registration</h3><p data-i18n="registerDesc">Save your farm details on this device</p></button>
 <button class="card" onclick="quick('soil')"><span>🧪</span><h3 data-i18n="soil">Soil and nutrition</h3><p data-i18n="soilDesc">Soil testing and nutrient basics</p></button>
+<div class="card" id="kbVisitorAppOption" aria-live="polite" style="text-align:center">
+  <span>🌍</span><h3>Community visitors</h3>
+  <p style="font-size:26px;font-weight:800;color:#176b4d;margin:5px 0" id="kbVisitorTotalApp">—</p>
+  <p>Total KisanBandhu visitors</p>
+</div>
 </div>
 
 <section class="panel" id="liveWeather">
@@ -1187,14 +1192,20 @@ const firebaseConfig = {
       if (snapshot.exists()) {
         const total = Number(snapshot.data().count || 0);
         output.textContent = total.toLocaleString("en-IN");
+        const appOutput = document.getElementById("kbVisitorTotalApp");
+        if (appOutput) appOutput.textContent = total.toLocaleString("en-IN");
       }
     }, error => {
       console.warn("Visitor counter read failed:", error);
       output.textContent = "Temporarily unavailable";
+      const appOutput = document.getElementById("kbVisitorTotalApp");
+      if (appOutput) appOutput.textContent = "Temporarily unavailable";
     });
   } catch (error) {
     console.warn("Public visitor counter is not configured:", error);
     output.textContent = "Coming online soon";
+    const appOutput = document.getElementById("kbVisitorTotalApp");
+    if (appOutput) appOutput.textContent = "Coming online soon";
   }
 })();
 
