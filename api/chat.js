@@ -121,7 +121,13 @@ module.exports = async function handler(req, res) {
     }
     return send(res, 200, { reply });
   } catch (error) {
-    console.error("Gemini request failed:", error && error.message ? error.message : "unknown error");
-    return send(res, 502, { error: "The free AI service is temporarily unavailable. Please check your internet connection and try again." });
+    const errorName = error && typeof error.name === "string" ? error.name : "UnknownError";
+    const causeCode = error && error.cause && typeof error.cause.code === "string" ? error.cause.code : "";
+    const diagnostic = causeCode || errorName;
+    console.error("Gemini request failed:", diagnostic);
+    return send(res, 502, {
+      error: "The server could not complete its connection to Google's AI service. Please retry shortly.",
+      diagnostic
+    });
   }
 };
