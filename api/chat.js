@@ -18,7 +18,7 @@ module.exports = async function handler(req, res) {
   // Secret-safe live diagnostic. A GET performs a tiny generation request
   // so the browser can verify key, model access and provider connectivity.
   if (req.method === "GET") {
-    const key = process.env.GEMINI_API_KEY;
+    const key = String(process.env.GEMINI_API_KEY || '').replace(/[^A-Za-z0-9_-]/g, '');
     const modelName = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
     if (!key) return send(res, 503, { service: "KisanBandhu Gemini gateway", configured: false });
     const probeBody = JSON.stringify({
@@ -95,7 +95,7 @@ module.exports = async function handler(req, res) {
     return send(res, 405, { error: "Use POST for AI questions." });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = String(process.env.GEMINI_API_KEY || '').replace(/[^A-Za-z0-9_-]/g, '');
   if (!apiKey) {
     return send(res, 503, {
       error: "Free AI is not configured yet. Add GEMINI_API_KEY in Vercel Production environment variables."
