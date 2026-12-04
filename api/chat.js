@@ -15,15 +15,71 @@ function send(res, status, data) {
 }
 
 module.exports = async function handler(req, res) {
-  // Public, secret-safe diagnostic endpoint for deployment checks.
+  // Secret-safe live diagnostic. A GET performs a tiny generation request
+  // so the browser can verify key, model access and provider connectivity.
   if (req.method === "GET") {
-    return send(res, 200, {
-      service: "KisanBandhu Gemini gateway",
-      configured: Boolean(process.env.GEMINI_API_KEY),
-      model: process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
-      endpoint: "Google Generative Language API",
-      note: "GET checks configuration only; POST performs an AI request."
+    const key = process.env.GEMINI_API_KEY;
+    const modelName = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+    if (!key) return send(res, 503, { service: "KisanBandhu Gemini gateway", configured: false });
+    const probeBody = JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: "Reply with the single word OK." }] }],
+      generationConfig: { maxOutputTokens: 8, temperature: 0 }
     });
+    try {
+      const probe = await new Promise((resolve, reject) => {
+        const request = https.request({
+          hostname: "generativelanguage.googleapis.com",
+          path: "/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent",
+          method: "POST",
+          headers: {
+            "x-goog-api-key": key,
+            "Content-Type": "application/json",
+            "Content-Length": Buffer.byteLength(probeBody)
+          },
+          timeout: 15000
+        }, response => {
+          let raw = "";
+          response.setEncoding("utf8");
+          response.on("data", chunk => { raw += chunk; });
+          response.on("end", () => {
+            let data = {};
+            try { data = raw ? JSON.parse(raw) : {}; } catch {}
+            resolve({ status: response.statusCode || 502, data });
+          });
+        });
+        request.on("timeout", () => request.destroy(Object.assign(new Error("Request timed out"), { code: "ETIMEDOUT" })));
+        request.on("error", reject);
+        request.end(probeBody);
+      });
+      if (probe.status < 200 || probe.status >= 300) {
+        const detail = probe.data && probe.data.error ? probe.data.error : {};
+        return send(res, 502, {
+          service: "KisanBandhu Gemini gateway",
+          configured: true,
+          model: modelName,
+          providerStatus: probe.status,
+          providerCode: detail.status || null,
+          error: detail.message || "Google AI rejected the test request."
+        });
+      }
+      const candidate = probe.data && probe.data.candidates && probe.data.candidates[0];
+      const reply = candidate && candidate.content && candidate.content.parts
+        ? candidate.content.parts.map(part => part.text || "").join("").trim() : "";
+      return send(res, 200, {
+        service: "KisanBandhu Gemini gateway",
+        configured: true,
+        model: modelName,
+        providerStatus: probe.status,
+        test: reply ? "passed" : "no_text_returned"
+      });
+    } catch (error) {
+      return send(res, 502, {
+        service: "KisanBandhu Gemini gateway",
+        configured: true,
+        model: modelName,
+        diagnostic: error && error.code ? error.code : (error && error.name ? error.name : "UnknownError")
+      });
+    }
   }
 
   if (req.method === "OPTIONS") {
