@@ -1,3 +1,5 @@
+const https = require("https");
+
 const MAX_QUESTION_CHARS = 4000;
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 
@@ -73,27 +75,43 @@ module.exports = async function handler(req, res) {
   }
 
   const model = process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
+  const payload = JSON.stringify({
+    systemInstruction: { parts: [{ text: system }] },
+    contents: [{ role: "user", parts }],
+    generationConfig: { maxOutputTokens: 850, temperature: 0.3 }
+  });
+
   try {
-    const upstream = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
-      {
+    // Use Node's built-in HTTPS client instead of global fetch. This also works
+    // on Vercel Node runtimes where global fetch may not be available.
+    const upstream = await new Promise((resolve, reject) => {
+      const request = https.request({
+        hostname: "generativelanguage.googleapis.com",
+        path: "/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
         method: "POST",
         headers: {
           "x-goog-api-key": apiKey,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(payload)
         },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: system }] },
-          contents: [{ role: "user", parts }],
-          generationConfig: { maxOutputTokens: 850, temperature: 0.3 }
-        })
-      }
-    );
+        timeout: 20000
+      }, response => {
+        let raw = "";
+        response.setEncoding("utf8");
+        response.on("data", chunk => { raw += chunk; });
+        response.on("end", () => {
+          let data = {};
+          try { data = raw ? JSON.parse(raw) : {}; } catch {}
+          resolve({ status: response.statusCode || 502, data });
+        });
+      });
+      request.on("timeout", () => request.destroy(Object.assign(new Error("Request timed out"), { code: "ETIMEDOUT" })));
+      request.on("error", reject);
+      request.end(payload);
+    });
 
-    const result = await upstream.json().catch(() => ({}));
-    if (!upstream.ok) {
-      const providerMessage = result && result.error && typeof result.error.message === "string"
-        ? result.error.message : "";
+    const result = upstream.data || {};
+    if (upstream.status < 200 || upstream.status >= 300) {
       const providerStatus = result && result.error && result.error.status
         ? String(result.error.status) : "";
       console.error("Gemini provider error:", upstream.status, providerStatus || "unknown");
@@ -122,11 +140,11 @@ module.exports = async function handler(req, res) {
     return send(res, 200, { reply });
   } catch (error) {
     const errorName = error && typeof error.name === "string" ? error.name : "UnknownError";
-    const causeCode = error && error.cause && typeof error.cause.code === "string" ? error.cause.code : "";
+    const causeCode = error && typeof error.code === "string" ? error.code : "";
     const diagnostic = causeCode || errorName;
-    console.error("Gemini request failed:", diagnostic);
+    console.error("Gemini HTTPS request failed:", diagnostic);
     return send(res, 502, {
-      error: "The server could not complete its connection to Google's AI service. Please retry shortly.",
+      error: "The server could not complete its connection to Google's AI service.",
       diagnostic
     });
   }
