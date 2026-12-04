@@ -15,6 +15,17 @@ function send(res, status, data) {
 }
 
 module.exports = async function handler(req, res) {
+  // Public, secret-safe diagnostic endpoint for deployment checks.
+  if (req.method === "GET") {
+    return send(res, 200, {
+      service: "KisanBandhu Gemini gateway",
+      configured: Boolean(process.env.GEMINI_API_KEY),
+      model: process.env.GEMINI_MODEL || "gemini-3.1-flash-lite",
+      endpoint: "Google Generative Language API",
+      note: "GET checks configuration only; POST performs an AI request."
+    });
+  }
+
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
