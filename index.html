@@ -149,7 +149,7 @@ body.kb-authenticated #kbEmailPanel{display:none!important}
 <h2>🍎🥕 Fruit & Vegetable Crop Library</h2>
 <p class="muted">Browse the expanded fruit, vegetable and specialty crop library. Search by crop name or filter by category. Suitability varies by location, altitude and season; confirm local advice before planting.</p>
 <input id="cropSearch" type="search" placeholder="Search any fruit or vegetable..." aria-label="Search crops" oninput="renderCropLibrary()">
-<select id="cropCategory" onchange="renderCropLibrary()" aria-label="Filter crop category"><option value="all">All crops</option><option value="fruit">Fruits</option><option value="vegetable">Vegetables</option></select>
+<select id="cropCategory" onchange="renderCropLibrary()" aria-label="Filter crop category"><option value="all">All crop types</option><option value="fruit">Fruits</option><option value="vegetable">Vegetables</option><option value="field">Field crops & pulses</option><option value="spice">Spices</option><option value="flower">Flowers</option><option value="medicinal">Medicinal & aromatic</option><option value="other">Other crops</option></select>
 <div class="grid" id="cropGrid"></div>
 <div id="cropDetail" class="panel hidden" aria-live="polite"></div>
 </section>
@@ -583,6 +583,88 @@ const cropLibrary = [
 {name:"Watermelon",type:"vegetable",season:"Warm-season cucurbit; needs a long frost-free period.",guide:"Grow where the warm season is adequate or under protection. Rotate cucurbits and manage pollination."},
 {name:"Muskmelon",type:"vegetable",season:"Warm-season cucurbit requiring warmth.",guide:"Select locally suitable varieties and plant after frost risk. Maintain even moisture."},
 {name:"Sweet potato",type:"vegetable",season:"Warm-season root crop; needs a long warm period.",guide:"Use healthy slips and loose, well-drained soil. Confirm local variety and planting window."}
+,{name:"Fig",type:"fruit",season:"Warm-season fruit tree; needs a sunny, sheltered, well-drained site.",guide:"Plant a locally adapted variety. Protect young trees from frost; irrigate during establishment and fruit development."}
+,{name:"Mulberry",type:"fruit",season:"Hardy fruit tree suited to temperate and subtropical regions.",guide:"Plant healthy nursery trees in sun and well-drained soil. Prune for manageable growth and harvest ripe berries gently."}
+,{name:"Raspberry",type:"fruit",season:"Cool-temperate bramble; prefers cool conditions and fertile, well-drained soil.",guide:"Use certified canes, trellis where needed, mulch roots and maintain even moisture. Remove spent canes after harvest."}
+,{name:"Blueberry",type:"fruit",season:"Requires acidic soil, generally around pH 4.5–5.5, and suitable chill hours.",guide:"Test soil before planting; use an adapted cultivar and acidic organic growing medium. Avoid ordinary alkaline soil without amendment advice."}
+,{name:"Blackberry",type:"fruit",season:"Bramble fruit for temperate and mild regions; needs sun and drainage.",guide:"Plant healthy canes, provide support, mulch and irrigate consistently during fruiting."}
+,{name:"Litchi",type:"fruit",season:"Subtropical evergreen fruit tree requiring humid conditions and protection from severe frost.",guide:"Choose a locally suitable cultivar, provide drainage and moisture during flowering and fruit growth."}
+,{name:"Pineapple",type:"fruit",season:"Tropical crop requiring warmth, sun and well-drained soil.",guide:"Use healthy crowns or slips, avoid waterlogging and harvest at suitable maturity."}
+,{name:"Coconut",type:"fruit",season:"Tropical perennial palm requiring warmth, moisture and deep drainage.",guide:"Plant healthy seedlings at locally recommended spacing; maintain moisture and nutrition based on soil and palm age."}
+,{name:"Date palm",type:"fruit",season:"Arid and semi-arid fruit palm requiring hot summers and dry ripening weather.",guide:"Use true-to-type offshoots or tissue-cultured plants; plan pollination and irrigation carefully."}
+,{name:"Olive",type:"fruit",season:"Mediterranean-type evergreen; needs sun, drainage and suitable winter conditions.",guide:"Select locally tested cultivars and manage pruning, pollination and irrigation according to local trials."}
+,{name:"Dragon fruit",type:"fruit",season:"Warm-climate climbing cactus; sensitive to frost and waterlogging.",guide:"Use healthy cuttings, strong trellis supports and well-drained media; avoid overwatering."}
+,{name:"Cashew",type:"fruit",season:"Tropical evergreen suited to warm, frost-free climates.",guide:"Plant grafted material in suitable warm areas and manage canopy, drainage and nut maturity."}
+,{name:"Pecan",type:"fruit",season:"Temperate to subtropical nut tree needing space, pollination planning and deep soil.",guide:"Select adapted cultivars with overlapping pollen timing and allow for mature tree size."}
+,{name:"Macadamia",type:"fruit",season:"Subtropical nut crop needing mild frost-free conditions and drainage.",guide:"Use grafted cultivars suited to the location; maintain mulch and moisture without waterlogging."}
+,{name:"Quince",type:"fruit",season:"Temperate fruit tree suited to cool winter areas and well-drained soil.",guide:"Plant healthy grafted trees, maintain an open canopy and monitor for fire blight-like symptoms."}
+,{name:"Tamarind",type:"fruit",season:"Tropical to subtropical hardy tree; prefers sun and well-drained soil.",guide:"Plant healthy seedlings or grafted plants and allow adequate space for the mature canopy."}
+,{name:"Indian jujube (Ber)",type:"fruit",season:"Hardy arid and semi-arid fruit tree tolerant of heat and dry conditions.",guide:"Use adapted cultivars, prune to maintain canopy and irrigate during establishment and fruit development."}
+,{name:"Cucumber melon",type:"vegetable",season:"Warm-season cucurbit requiring frost-free weather and fertile soil.",guide:"Sow after cold risk, provide support if needed and maintain even moisture."}
+,{name:"Zucchini",type:"vegetable",season:"Warm-season summer squash; needs sun and fertile, well-drained soil.",guide:"Direct sow after frost risk, provide space for vines and harvest young fruits frequently."}
+,{name:"Broccoli rabe",type:"vegetable",season:"Cool-season leafy brassica grown for tender shoots.",guide:"Sow in cool weather, maintain moisture and harvest shoots before they become tough."}
+,{name:"Pak choi (Bok choy)",type:"vegetable",season:"Fast-growing cool-season leafy brassica.",guide:"Sow in cool conditions, keep soil evenly moist and harvest before bolting."}
+,{name:"Chinese cabbage",type:"vegetable",season:"Cool-season brassica requiring steady growth and moisture.",guide:"Transplant or direct sow in cool weather; avoid stress that can cause premature bolting."}
+,{name:"Endive",type:"vegetable",season:"Cool-season leafy crop suited to fertile, well-drained soil.",guide:"Sow in cool weather, irrigate evenly and harvest leaves or heads at preferred stage."}
+,{name:"Arugula (Rocket)",type:"vegetable",season:"Quick-growing cool-season leafy crop.",guide:"Direct sow in succession, keep moist and harvest young leaves to reduce bitterness."}
+,{name:"Watercress",type:"vegetable",season:"Leafy crop requiring a reliably clean, moist growing environment.",guide:"Grow only with safe, clean water and hygienic production; avoid contaminated water sources."}
+,{name:"Chayote",type:"vegetable",season:"Warm-season climbing cucurbit needing a strong support structure.",guide:"Plant a healthy mature fruit or sprouted seed, train vines on a sturdy trellis and maintain moisture."}
+,{name:"Ash gourd (Winter melon)",type:"vegetable",season:"Warm-season cucurbit with long vines and large fruits.",guide:"Sow in warm soil, provide space and maintain drainage and even moisture."}
+,{name:"Snake bean (Yardlong bean)",type:"vegetable",season:"Warm-season climbing legume.",guide:"Sow in warm weather, provide trellis support and harvest pods while tender."}
+,{name:"Broad bean (Fava bean)",type:"vegetable",season:"Cool-season legume suited to mild, cool growing periods.",guide:"Sow in cool weather, support tall plants if needed and harvest green pods or mature dry seeds."}
+,{name:"Lima bean",type:"vegetable",season:"Warm-season legume requiring frost-free conditions.",guide:"Sow after soil warms, provide support for climbing types and avoid waterlogging."}
+,{name:"Mung bean (Green gram)",type:"vegetable",season:"Warm-season short-duration pulse crop.",guide:"Sow in warm conditions in well-drained soil; avoid excess irrigation and harvest at maturity."}
+,{name:"Urad bean (Black gram)",type:"vegetable",season:"Warm-season pulse crop requiring warm weather and drainage.",guide:"Use quality seed, follow local sowing window and manage weeds and waterlogging."}
+,{name:"Pigeon pea (Arhar)",type:"vegetable",season:"Warm-season pulse crop; duration varies by cultivar.",guide:"Choose locally recommended varieties, sow at the recommended onset of season and avoid standing water."}
+,{name:"Lentil",type:"vegetable",season:"Cool-season pulse crop commonly grown as a rabi crop.",guide:"Use clean seed and locally recommended sowing time; avoid excessive nitrogen and waterlogging."}
+,{name:"Chickpea (Gram)",type:"vegetable",season:"Cool-season pulse crop suited to well-drained soil.",guide:"Sow recommended varieties in the local rabi window and manage wilt and pod borer through integrated practices."}
+,{name:"Horse gram",type:"vegetable",season:"Hardy pulse crop suited to relatively dry conditions.",guide:"Use locally adapted seed and avoid excessive irrigation."}
+,{name:"Soybean",type:"vegetable",season:"Warm-season oilseed/pulse crop requiring suitable temperature and drainage.",guide:"Use certified seed and inoculant where recommended; follow local sowing and weed-management advice."}
+,{name:"Rice",type:"field",season:"Warm-season cereal; water needs and system vary by ecology and method.",guide:"Use locally recommended varieties and transplanting or direct-seeding practice; manage water, weeds and nutrients by local advisory."}
+,{name:"Wheat",type:"field",season:"Cool-season cereal commonly grown as a rabi crop.",guide:"Use certified seed, timely sowing and soil-test-based fertilizer; monitor rusts and lodging."}
+,{name:"Maize",type:"field",season:"Warm-season cereal grown for grain, fodder and green cobs.",guide:"Select maturity suited to elevation and season; ensure drainage and timely weed control."}
+,{name:"Barley",type:"field",season:"Cool-season cereal tolerant of relatively cool conditions.",guide:"Use locally recommended varieties and sowing windows; avoid waterlogging."}
+,{name:"Oats",type:"field",season:"Cool-season cereal used for fodder and grain.",guide:"Choose fodder or grain varieties and harvest at the correct growth stage."}
+,{name:"Buckwheat",type:"field",season:"Short-duration crop suited to cool climates and relatively marginal soils.",guide:"Sow adapted varieties in a suitable frost-free window and harvest when seeds mature."}
+,{name:"Finger millet (Ragi)",type:"field",season:"Warm-season millet; crop duration and adaptation vary by variety.",guide:"Use locally recommended seed and timely sowing; manage weeds early."}
+,{name:"Pearl millet (Bajra)",type:"field",season:"Heat- and drought-tolerant warm-season millet.",guide:"Sow with onset of suitable rains in well-drained soil and use adapted hybrids or varieties."}
+,{name:"Foxtail millet",type:"field",season:"Short-duration millet suited to warm conditions.",guide:"Use clean seed, timely sowing and local recommendations for spacing and fertility."}
+,{name:"Sorghum (Jowar)",type:"field",season:"Warm-season cereal grown for grain and fodder.",guide:"Select grain or fodder type and follow local sowing window; avoid waterlogging."}
+,{name:"Mustard (Oilseed)",type:"field",season:"Cool-season oilseed crop.",guide:"Use locally recommended varieties and sowing dates; monitor aphids and diseases."}
+,{name:"Rapeseed",type:"field",season:"Cool-season oilseed crop with cultivar-specific duration.",guide:"Use certified seed and local nutrient recommendations; harvest when pods mature."}
+,{name:"Sunflower",type:"field",season:"Oilseed crop suited to sunny conditions and well-drained soil.",guide:"Use suitable hybrids, maintain moisture during flowering and seed filling, and protect pollinators."}
+,{name:"Groundnut",type:"field",season:"Warm-season legume oilseed requiring loose, well-drained soil.",guide:"Use quality seed, avoid waterlogging and harvest when pods mature."}
+,{name:"Sesame",type:"field",season:"Warm-season oilseed crop sensitive to waterlogging.",guide:"Sow in warm soil, maintain drainage and harvest carefully to reduce seed shattering."}
+,{name:"Linseed (Flax)",type:"field",season:"Cool-season oilseed/fibre crop.",guide:"Use adapted varieties and local sowing recommendations; harvest at suitable capsule maturity."}
+,{name:"Safflower",type:"field",season:"Hardy oilseed crop suited to relatively dry conditions.",guide:"Sow adapted varieties in the local season and avoid excess irrigation."}
+,{name:"Sugarcane",type:"field",season:"Long-duration tropical/subtropical commercial crop.",guide:"Use disease-free setts, suitable varieties and region-specific planting and irrigation schedules."}
+,{name:"Cotton",type:"field",season:"Warm-season fibre crop requiring a long frost-free period.",guide:"Use approved varieties and follow local integrated pest management and refuge requirements."}
+,{name:"Jute",type:"field",season:"Warm, humid-season fibre crop.",guide:"Use suitable varieties and local sowing window; retting water must be managed responsibly."}
+,{name:"Saffron",type:"spice",season:"High-value corm-grown spice suited to specific temperate sites and well-drained soils.",guide:"Use healthy disease-free corms, suitable site preparation and locally recommended planting density and timing."}
+,{name:"Turmeric",type:"spice",season:"Warm, humid-season rhizome crop requiring loose fertile soil.",guide:"Plant healthy rhizomes, mulch, maintain moisture and cure harvested rhizomes appropriately."}
+,{name:"Ginger",type:"spice",season:"Warm, humid-season rhizome crop needing shade and drainage.",guide:"Use healthy seed rhizomes, mulch and avoid waterlogging and rhizome rot."}
+,{name:"Coriander",type:"spice",season:"Cool-season annual grown for leaves and seeds.",guide:"Sow in a suitable cool window; harvest leaves early or allow plants to set seed."}
+,{name:"Cumin",type:"spice",season:"Cool-season seed spice suited to dry weather and drainage.",guide:"Use certified seed and avoid excess moisture during flowering and seed maturity."}
+,{name:"Fenugreek (Methi)",type:"spice",season:"Cool-season leafy and seed crop.",guide:"Sow directly in well-drained soil; harvest leaves young or allow pods to mature."}
+,{name:"Cardamom",type:"spice",season:"Warm, humid perennial spice requiring shade and moisture.",guide:"Grow only in suitable humid zones with shade and well-drained soil; not suited to cold exposed sites."}
+,{name:"Black pepper",type:"spice",season:"Humid tropical climbing vine requiring support and shade.",guide:"Use healthy rooted cuttings and grow only where warm humid conditions are suitable."}
+,{name:"Clove",type:"spice",season:"Tropical evergreen spice tree requiring warm humid conditions.",guide:"Plant only in suitable frost-free climates and allow ample space for mature trees."}
+,{name:"Cinnamon",type:"spice",season:"Tropical evergreen spice tree grown for bark.",guide:"Use suitable planting material in warm humid regions; harvest and process bark correctly."}
+,{name:"Vanilla",type:"spice",season:"Tropical climbing orchid requiring shade, humidity and hand pollination in many systems.",guide:"Use healthy vines and support trees; cultivate only in suitable humid climates."}
+,{name:"Marigold",type:"flower",season:"Annual flower crop grown in cool or warm seasons depending on cultivar.",guide:"Raise healthy seedlings, transplant at suitable spacing and remove spent flowers to prolong bloom."}
+,{name:"Rose",type:"flower",season:"Perennial ornamental crop requiring sun, drainage and pruning.",guide:"Select suitable varieties, prune appropriately and monitor black spot, powdery mildew and aphids."}
+,{name:"Gladiolus",type:"flower",season:"Corm-grown cut flower suited to cool growing conditions.",guide:"Use healthy corms, plant in well-drained soil and stake flower spikes as needed."}
+,{name:"Chrysanthemum",type:"flower",season:"Short-day flowering ornamental; timing depends on cultivar and light.",guide:"Use healthy cuttings, pinch to shape plants and manage photoperiod for planned flowering."}
+,{name:"Carnation",type:"flower",season:"Cool-climate cut flower crop requiring protected cultivation in many regions.",guide:"Use healthy planting material, support stems and maintain ventilation and disease hygiene."}
+,{name:"Tulip",type:"flower",season:"Bulb crop requiring a suitable cool period and well-drained soil.",guide:"Use quality bulbs and follow cultivar-specific chilling and planting requirements."}
+,{name:"Lavender",type:"medicinal",season:"Aromatic perennial suited to sunny, well-drained sites; sensitive to waterlogging.",guide:"Use locally tested species and planting material; prune after flowering and avoid wet heavy soils."}
+,{name:"Aloe vera",type:"medicinal",season:"Drought-tolerant succulent suited to warm, dry, well-drained conditions.",guide:"Plant healthy offsets, avoid overwatering and protect from frost."}
+,{name:"Ashwagandha",type:"medicinal",season:"Warm-season medicinal crop suited to well-drained soils and relatively dry conditions.",guide:"Use authenticated seed and follow approved medicinal-plant cultivation and harvest guidance."}
+,{name:"Tulsi (Holy basil)",type:"medicinal",season:"Warm-season aromatic herb sensitive to frost.",guide:"Sow or transplant healthy seedlings in sun and harvest leaves regularly."}
+,{name:"Lemongrass",type:"medicinal",season:"Warm-climate aromatic perennial grass.",guide:"Plant slips in sunny, well-drained soil; cut leaves at suitable intervals."}
+,{name:"Stevia",type:"medicinal",season:"Warm-season perennial herb often grown as an annual in cool climates.",guide:"Use healthy cuttings or seedlings and protect from frost; confirm local suitability."}
+,{name:"Chamomile",type:"medicinal",season:"Cool-season aromatic herb grown for flowers.",guide:"Sow in a suitable cool window and harvest flower heads as they open."}
+,{name:"Isabgol (Psyllium)",type:"medicinal",season:"Cool-season medicinal seed crop requiring dry weather near maturity.",guide:"Use quality seed and harvest carefully when capsules mature to reduce shattering."}
 ];
 function cropEmoji(name,type){
  const icons={Apple:"🍎",Pear:"🍐",Peach:"🍑",Plum:"🟣",Cherry:"🍒",Apricot:"🍑",Walnut:"🌰",Almond:"🌰",Grape:"🍇",Strawberry:"🍓",Pomegranate:"🍎",Citrus:"🍊",Mango:"🥭",Banana:"🍌",Papaya:"🍈",Guava:"🍐",Kiwi:"🥝",Potato:"🥔",Tomato:"🍅",Onion:"🧅",Garlic:"🧄",Cabbage:"🥬",Cauliflower:"🥦",Broccoli:"🥦",Peas:"🫛","French bean":"🫘",Carrot:"🥕",Radish:"🥕",Turnip:"🥬",Spinach:"🥬",Lettuce:"🥬",Cucumber:"🥒",Pumpkin:"🎃","Bottle gourd":"🥒","Bitter gourd":"🥒",Okra:"🌿",Brinjal:"🍆",Capsicum:"🫑",Chilli:"🌶️","Garlic chives / leafy greens":"🌱"};
@@ -597,7 +679,7 @@ function renderCropLibrary(){
  const filtered=cropLibrary.filter(x=>(category==="all"||x.type===category)&&(x.name.toLowerCase().includes(q)||x.guide.toLowerCase().includes(q)||x.season.toLowerCase().includes(q)));
  document.getElementById("cropGrid").innerHTML=filtered.map(x=>{
   const idx=cropLibrary.indexOf(x),emoji=cropEmoji(x.name,x.type);
-  return '<button class="card crop-card" onclick="showCropDetail('+idx+')"><img class="crop-thumb" src="'+cropImageUrl(x,320)+'" alt="'+escapeHTML(x.name)+'" loading="lazy" onerror="this.style.display=\'none\'"><span class="crop-emoji">'+emoji+'</span><h3>'+escapeHTML(x.name)+'</h3><p>'+(x.type==="fruit"?"Fruit":"Vegetable")+'</p></button>';
+  return '<button class="card crop-card" onclick="showCropDetail('+idx+')"><img class="crop-thumb" src="'+cropImageUrl(x,320)+'" alt="'+escapeHTML(x.name)+'" loading="lazy" onerror="this.style.display=\'none\'"><span class="crop-emoji">'+emoji+'</span><h3>'+escapeHTML(x.name)+'</h3><p>'+(({fruit:"Fruit",vegetable:"Vegetable",field:"Field crop",spice:"Spice",flower:"Flower",medicinal:"Medicinal / aromatic",other:"Specialty crop"})[x.type]||"Crop")+'</p></button>';
  }).join("")||'<p class="muted">No crops found. Try another search.</p>';
 }
 function cropGuideFor(x){
@@ -642,7 +724,7 @@ function showCropDetail(index){
  const x=cropLibrary[index];if(!x)return;
  const d=document.getElementById("cropDetail");d.classList.remove("hidden");
  const g=cropGuideFor(x),emoji=cropEmoji(x.name,x.type);
- const title=x.type==="fruit"?"Fruit cultivation guide":(x.type==="other"?"Specialty crop guide":"Vegetable cultivation guide");
+ const title=({fruit:"Fruit cultivation guide",vegetable:"Vegetable cultivation guide",field:"Field crop guide",spice:"Spice cultivation guide",flower:"Flower cultivation guide",medicinal:"Medicinal & aromatic crop guide",other:"Specialty crop guide"})[x.type]||"Crop cultivation guide";
  d.innerHTML='<div class="crop-detail-photo"><img src="'+cropImageUrl(x,640)+'" alt="'+escapeHTML(x.name)+'" onerror="this.style.display=\'none\'"><span>'+emoji+'</span></div><h3>'+escapeHTML(x.name)+' — '+title+'</h3><p><b>Growing season:</b> '+escapeHTML(x.season)+'</p><h4>1. Climate, soil & site</h4><p>'+escapeHTML(g.site)+'</p><h4>2. Planting & propagation</h4><p>'+escapeHTML(g.plant)+'</p><h4>3. Irrigation & water management</h4><p>'+escapeHTML(g.water)+'</p><h4>4. Fertilizer & nutrition</h4><p>'+escapeHTML(g.nutrition)+'</p><h4>5. Pests & diseases</h4><p>'+escapeHTML(g.health)+'</p><h4>6. Harvesting & post-harvest</h4><p>'+escapeHTML(g.harvest)+'</p><p><b>Crop-specific note:</b> '+escapeHTML(x.guide)+'</p><p class="small">This is general cultivation guidance. Exact planting dates, spacing, fertilizer quantities and plant-protection products depend on cultivar, altitude, soil test and current SKUAST-K / KVK / Department advisory. Confirm locally before applying inputs.</p>';
  d.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
