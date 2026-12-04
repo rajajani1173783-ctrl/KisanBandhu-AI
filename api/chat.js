@@ -79,8 +79,26 @@ module.exports = async function handler(req, res) {
 
     const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      console.error("OpenAI provider error status:", upstream.status);
-      return send(res, 502, { error: "The AI provider could not complete the request. Check API billing and model access, then try again." });
+      const providerError = result && result.error ? result.error : {};
+      const providerCode = typeof providerError.code === "string" ? providerError.code : "";
+      const providerType = typeof providerError.type === "string" ? providerError.type : "";
+      // Log only the provider status and error identifiers; never log credentials.
+      console.error("OpenAI provider error:", upstream.status, providerCode || providerType || "unknown");
+      let message = "The AI provider returned an error (HTTP " + upstream.status + ").";
+      if (providerCode === "insufficient_quota" || providerType === "insufficient_quota") {
+        message = "OpenAI API quota or billing limit reached. Check API billing, credits and project limits.";
+      } else if (upstream.status === 401 || providerCode === "invalid_api_key") {
+        message = "OpenAI API key was rejected. Check that the correct OPENAI_API_KEY is saved in Vercel Production environment variables.";
+      } else if (upstream.status === 403) {
+        message = "OpenAI denied this API request. Check project permissions, organization access and model access.";
+      } else if (providerCode === "model_not_found" || upstream.status === 404) {
+        message = "The configured OpenAI model is unavailable to this API project. Check the OPENAI_MODEL setting in Vercel.";
+      } else if (upstream.status === 429) {
+        message = "OpenAI rate limit reached. Wait briefly and try again; also check API usage and project limits.";
+      } else if (upstream.status >= 500) {
+        message = "OpenAI is temporarily unavailable. Please try again shortly.";
+      }
+      return send(res, 502, { error: message, providerStatus: upstream.status, providerCode: providerCode || null });
     }
 
     const content = result && result.choices && result.choices[0] && result.choices[0].message
