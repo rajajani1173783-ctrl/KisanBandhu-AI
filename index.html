@@ -943,7 +943,14 @@ function clearAnswer(){document.getElementById("question").value="";document.get
 function showRegistration(){document.getElementById("registration").classList.remove("hidden");document.getElementById("registration").scrollIntoView({behavior:"smooth"})}
 function hideRegistration(){document.getElementById("registration").classList.add("hidden")}
 document.getElementById("farmerForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("farmerName").value.trim();if(!name){document.getElementById("saved").textContent=tr("needName");return}const data={name,village:document.getElementById("village").value.trim(),crop:document.getElementById("cropType").value.trim(),area:document.getElementById("area").value};try{localStorage.setItem("kb_farmer",JSON.stringify(data));document.getElementById("saved").textContent=tr("saved")}catch(err){document.getElementById("saved").textContent="Could not save on this device."}});
-renderCropLibrary();
+// Explicitly expose crop functions for search, category filters and card buttons.
+window.renderCropLibrary=renderCropLibrary;
+window.showCropDetail=showCropDetail;
+try{renderCropLibrary();}catch(error){
+ console.error("Crop library initialization failed:",error);
+ const grid=document.getElementById("cropGrid");
+ if(grid)grid.innerHTML='<p class="muted">Crop library error: '+String(error&&error.message||error).replace(/[<>&"]/g," ")+'</p>';
+}
 try{loadWeather();}catch(e){}
 try{document.getElementById("aiEndpoint").value=getAIEndpoint();}catch(e){}
 try{const savedLang=localStorage.getItem("kb_lang")||"en";document.getElementById("language").value=savedLang;setLanguage(savedLang);const f=JSON.parse(localStorage.getItem("kb_farmer")||"null");if(f){document.getElementById("farmerName").value=f.name||"";document.getElementById("village").value=f.village||"";document.getElementById("cropType").value=f.crop||"";document.getElementById("area").value=f.area||""}}catch(e){setLanguage("en")}
