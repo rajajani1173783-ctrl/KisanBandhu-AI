@@ -29,10 +29,9 @@ module.exports = async function handler(req, res) {
       const probe = await new Promise((resolve, reject) => {
         const request = https.request({
           hostname: "generativelanguage.googleapis.com",
-          path: "/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent",
+          path: "/v1beta/models/" + encodeURIComponent(modelName) + ":generateContent?key=" + encodeURIComponent(key),
           method: "POST",
           headers: {
-            "x-goog-api-key": key,
             "Content-Type": "application/json",
             "Content-Length": Buffer.byteLength(probeBody)
           },
@@ -154,10 +153,9 @@ module.exports = async function handler(req, res) {
     const upstream = await new Promise((resolve, reject) => {
       const request = https.request({
         hostname: "generativelanguage.googleapis.com",
-        path: "/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
+        path: "/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey),
         method: "POST",
         headers: {
-          "x-goog-api-key": apiKey,
           "Content-Type": "application/json",
           "Content-Length": Buffer.byteLength(payload)
         },
