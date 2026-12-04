@@ -6,14 +6,13 @@ function send(res, status, data) {
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Max-Age", "86400");
-  res.status(status).setHeader("Content-Type", "application/json; charset=utf-8");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
+  res.status(status).setHeader("Content-Type", "application/json; charset=utf-8");
   return res.json(data);
 }
 
 module.exports = async function handler(req, res) {
-  // Allow browser preflight requests before validating the POST method.
   if (req.method === "OPTIONS") {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -27,8 +26,11 @@ module.exports = async function handler(req, res) {
     return send(res, 405, { error: "Use POST for AI questions." });
   }
 
-  if (!process.env.OPENAI_API_KEY) {
-    return send(res, 503, { error: "AI service is not configured. Add OPENAI_API_KEY in Vercel project environment variables." });
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) {
+    return send(res, 503, {
+      error: "Free AI is not configured yet. Add GEMINI_API_KEY in Vercel Production environment variables."
+    });
   }
 
   let body = req.body;
@@ -47,21 +49,6 @@ module.exports = async function handler(req, res) {
 
   const languages = { en: "English", hi: "Hindi", ur: "Urdu", ks: "Kashmiri", doi: "Dogri" };
   const language = languages[body.language] ? body.language : "en";
-  const userContent = [];
-  let hasImage = false;
-
-  if (body.image !== undefined && body.image !== null && body.image !== "") {
-    if (typeof body.image !== "string" || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(body.image)) {
-      return send(res, 400, { error: "Image must be a PNG, JPEG or WebP data URL." });
-    }
-    const encoded = body.image.slice(body.image.indexOf(",") + 1);
-    const bytes = Math.floor(encoded.length * 3 / 4);
-    if (bytes > MAX_IMAGE_BYTES) return send(res, 413, { error: "Image must be 3 MB or smaller." });
-    hasImage = true;
-    userContent.push({ type: "text", text: question });
-    userContent.push({ type: "image_url", image_url: { url: body.image, detail: "low" } });
-  }
-
   const system = [
     "You are KisanBandhu AI, a cautious agricultural information assistant for farmers in Jammu and Kashmir, India.",
     "Give practical, clear, locally relevant guidance. Ask for crop, variety, village/altitude, season and symptoms when these details materially affect the answer.",
@@ -72,58 +59,69 @@ module.exports = async function handler(req, res) {
     "Reply in " + languages[language] + "."
   ].join(" ");
 
+  const parts = [{ text: question }];
+  if (body.image !== undefined && body.image !== null && body.image !== "") {
+    if (typeof body.image !== "string" || !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/.test(body.image)) {
+      return send(res, 400, { error: "Image must be a PNG, JPEG or WebP data URL." });
+    }
+    const comma = body.image.indexOf(",");
+    const encoded = body.image.slice(comma + 1);
+    const bytes = Math.floor(encoded.length * 3 / 4);
+    if (bytes > MAX_IMAGE_BYTES) return send(res, 413, { error: "Image must be 3 MB or smaller." });
+    const mimeType = body.image.slice(5, body.image.indexOf(";"));
+    parts.push({ inline_data: { mime_type: mimeType, data: encoded } });
+  }
+
+  const model = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
   try {
-    const upstream = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + process.env.OPENAI_API_KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-        messages: [
-          { role: "system", content: system },
-          { role: "user", content: hasImage ? userContent : question }
-        ],
-        max_tokens: 850,
-        temperature: 0.3
-      })
-    });
+    const upstream = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": apiKey,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: system }] },
+          contents: [{ role: "user", parts }],
+          generationConfig: { maxOutputTokens: 850, temperature: 0.3 }
+        })
+      }
+    );
 
     const result = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const providerError = result && result.error ? result.error : {};
-      const providerCode = typeof providerError.code === "string" ? providerError.code : "";
-      const providerType = typeof providerError.type === "string" ? providerError.type : "";
-      // Log only the provider status and error identifiers; never log credentials.
-      console.error("OpenAI provider error:", upstream.status, providerCode || providerType || "unknown");
-      let message = "The AI provider returned an error (HTTP " + upstream.status + ").";
-      if (providerCode === "insufficient_quota" || providerType === "insufficient_quota") {
-        message = "OpenAI API quota or billing limit reached. Check API billing, credits and project limits.";
-      } else if (upstream.status === 401 || providerCode === "invalid_api_key") {
-        message = "OpenAI API key was rejected. Check that the correct OPENAI_API_KEY is saved in Vercel Production environment variables.";
-      } else if (upstream.status === 403) {
-        message = "OpenAI denied this API request. Check project permissions, organization access and model access.";
-      } else if (providerCode === "model_not_found" || upstream.status === 404) {
-        message = "The configured OpenAI model is unavailable to this API project. Check the OPENAI_MODEL setting in Vercel.";
+      const providerMessage = result && result.error && typeof result.error.message === "string"
+        ? result.error.message : "";
+      const providerStatus = result && result.error && result.error.status
+        ? String(result.error.status) : "";
+      console.error("Gemini provider error:", upstream.status, providerStatus || "unknown");
+      let message = "The free AI provider returned an error (HTTP " + upstream.status + ").";
+      if (upstream.status === 400) {
+        message = "The AI request was not accepted. Please try a shorter question or a supported image.";
+      } else if (upstream.status === 401 || upstream.status === 403) {
+        message = "Gemini API key was rejected or does not have access. Check GEMINI_API_KEY in Vercel Production.";
+      } else if (upstream.status === 404) {
+        message = "The configured Gemini model is unavailable. Check GEMINI_MODEL in Vercel.";
       } else if (upstream.status === 429) {
-        message = "OpenAI rate limit reached. Wait briefly and try again; also check API usage and project limits.";
+        message = "The free AI usage limit has been reached temporarily. Please wait and try again later.";
       } else if (upstream.status >= 500) {
-        message = "OpenAI is temporarily unavailable. Please try again shortly.";
+        message = "The free AI service is temporarily unavailable. Please try again shortly.";
       }
-      return send(res, 502, { error: message, providerStatus: upstream.status, providerCode: providerCode || null });
+      return send(res, 502, { error: message, providerStatus: upstream.status, providerCode: providerStatus || null });
     }
 
-    const content = result && result.choices && result.choices[0] && result.choices[0].message
-      ? result.choices[0].message.content : "";
-    const reply = Array.isArray(content)
-      ? content.filter(part => part && part.type === "text").map(part => part.text || "").join("\n").trim()
-      : typeof content === "string" ? content.trim() : "";
-
-    if (!reply) return send(res, 502, { error: "The AI provider returned an empty answer." });
+    const candidates = Array.isArray(result.candidates) ? result.candidates : [];
+    const responseParts = candidates[0] && candidates[0].content && Array.isArray(candidates[0].content.parts)
+      ? candidates[0].content.parts : [];
+    const reply = responseParts.map(part => typeof part.text === "string" ? part.text : "").join("\n").trim();
+    if (!reply) {
+      return send(res, 502, { error: "The AI provider returned no text. Please rephrase your question and try again." });
+    }
     return send(res, 200, { reply });
   } catch (error) {
-    console.error("AI request failed:", error && error.message ? error.message : "unknown error");
-    return send(res, 502, { error: "The AI service is temporarily unavailable. Please try again." });
+    console.error("Gemini request failed:", error && error.message ? error.message : "unknown error");
+    return send(res, 502, { error: "The free AI service is temporarily unavailable. Please check your internet connection and try again." });
   }
 };
