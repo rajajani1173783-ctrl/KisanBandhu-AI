@@ -989,7 +989,7 @@ async function ask(){
   requestTimer=setTimeout(()=>controller.abort(),30000);
   const response=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,language:lang}),signal:controller.signal});
   const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||("AI server returned "+response.status));
+  if(!response.ok)throw new Error((data.error||("AI server returned "+response.status))+(data.diagnostic?" [Diagnostic: "+data.diagnostic+"]":"")+(data.providerStatus?" [Provider HTTP "+data.providerStatus+"]":""));
   if(typeof data.reply!=="string"||!data.reply.trim())throw new Error("The AI server returned an empty answer.");
   out.textContent=data.reply;
  }catch(err){
