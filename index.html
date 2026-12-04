@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
 <meta name="theme-color" content="#176b4d">
 <meta name="google-adsense-account" content="ca-pub-8049247805377900">
 <link rel="manifest" href="./app.webmanifest">
@@ -95,7 +96,7 @@ body.kb-authenticated #kbEmailPanel{display:none!important}
   <h1>Welcome to KisanBandhu AI</h1>
   <p>Your smart farming companion</p>
   <div class="kb-splash-credit">Created by<br><strong>Zulkarnane Sajad</strong></div>
-  <button type="button" id="kbWelcomeContinue">Continue to email login</button>
+  <button type="button" id="kbWelcomeContinue" onclick="document.getElementById('kbWelcomeSplash').hidden=true;document.getElementById('kbEmailPanel').hidden=false">Continue to email login</button>
 </section>
 
 <section class="kb-auth" id="kbEmailPanel" aria-labelledby="kbEmailTitle" hidden>
@@ -1152,8 +1153,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebas
 import { getAnalytics, isSupported, logEvent } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
 import { getFirestore, doc, runTransaction, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { getAuth as getFirebaseAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, onAuthStateChanged, signOut, browserLocalPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, onAuthStateChanged, signOut, browserLocalPersistence, inMemoryPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
+(async function startKisanBandhuFirebase(){
 // This is the public Firebase Web App configuration, not a service-account secret.
 const firebaseConfig = {
   apiKey: "AIzaSyD3cW34JpKm-yDK5sn_kuPB3hOGv9CxtGE",
@@ -1271,7 +1273,12 @@ try {
 
   auth = getAuth(app);
   // Keep users signed in on this device until they explicitly sign out.
-  await setPersistence(auth, browserLocalPersistence);
+  try {
+    await setPersistence(auth, browserLocalPersistence);
+  } catch (persistenceError) {
+    console.warn("Safari local persistence unavailable; using in-memory sign-in for this session:", persistenceError);
+    await setPersistence(auth, inMemoryPersistence);
+  }
 
   if (welcomeContinue) {
     welcomeContinue.addEventListener("click", () => {
@@ -1379,6 +1386,15 @@ try {
   setStatus("Firebase setup error: " + (error.message || error), true);
   console.error(error);
 }
+
+})().catch(error => {
+  console.error("KisanBandhu Firebase startup failed:", error);
+  const status = document.getElementById("kbEmailStatus");
+  if (status) {
+    status.textContent = "Login service could not start in this browser. Please update Safari and reload. If the problem continues, contact KisanBandhu support.";
+    status.style.color = "#b42318";
+  }
+});
 </script>
 
 <script>function kbCalcWater(){const a=Number(document.getElementById('kbIrrArea').value),d=Number(document.getElementById('kbIrrDepth').value),r=Number(document.getElementById('kbIrrRain').value);if(!(a>0)||d<0||r<0||![a,d,r].every(Number.isFinite)){document.getElementById('kbIrrResult').textContent='Please enter valid nonnegative values and area above zero.';return;}const net=Math.max(0,d-r)*a*10;document.getElementById('kbIrrResult').textContent='Estimated net irrigation: '+net.toFixed(2)+' m³ ('+(net*1000).toLocaleString('en-IN',{maximumFractionDigits:0})+' litres). Effective rainfall exceeding requirement reduces estimate to zero.';}</script>
