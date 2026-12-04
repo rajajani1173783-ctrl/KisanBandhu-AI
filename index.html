@@ -119,6 +119,11 @@ body.kb-authenticated #kbEmailPanel{display:none!important}
     <button type="button" class="secondary" id="kbEmailSignOut">Sign out</button>
   </div>
   <span id="kbEmailStatus" role="status" aria-live="polite">Email login is ready.</span>
+  <section id="kbPublicVisitorCounter" aria-live="polite" style="margin-top:18px;padding:14px;border:1px solid #dce9df;border-radius:14px;background:#f0f7f1;text-align:center">
+    <div style="font-size:13px;color:#52675a">🌍 KisanBandhu AI community</div>
+    <div id="kbVisitorTotal" style="font-size:30px;font-weight:800;color:#176b4d;line-height:1.35">—</div>
+    <div style="font-size:13px;color:#52675a">Total website visitors</div>
+  </section>
 </section>
 
 <div id="kbAppContent" hidden>
@@ -1140,6 +1145,8 @@ document.addEventListener("DOMContentLoaded",()=>{try{kbFertCalc();}catch(e){con
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import { getAnalytics, isSupported, logEvent } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-analytics.js";
+import { getFirestore, doc, runTransaction, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+import { getAuth as getFirebaseAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, onAuthStateChanged, signOut, browserLocalPersistence, setPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 // This is the public Firebase Web App configuration, not a service-account secret.
@@ -1152,6 +1159,44 @@ const firebaseConfig = {
   appId: "1:1072157067778:web:58173e92d2ec2cb47f351b",
   measurementId: "G-4E2LK33PY1"
 };
+
+
+/* Public, deduplicated visitor counter. Requires Firestore and Anonymous Auth setup. */
+(async function startPublicVisitorCounter(){
+  const output = document.getElementById("kbVisitorTotal");
+  if (!output) return;
+  try {
+    const counterApp = initializeApp(firebaseConfig, "KisanBandhuVisitorCounter");
+    const counterAuth = getFirebaseAuth(counterApp);
+    const db = getFirestore(counterApp);
+    const visitor = await signInAnonymously(counterAuth);
+    const statsRef = doc(db, "publicStats", "visitorCount");
+    const visitorRef = doc(db, "visitorRecords", visitor.user.uid);
+    await runTransaction(db, async transaction => {
+      const [visitorSnap, statsSnap] = await Promise.all([
+        transaction.get(visitorRef), transaction.get(statsRef)
+      ]);
+      if (!statsSnap.exists()) throw new Error("Counter setup is incomplete.");
+      if (!visitorSnap.exists()) {
+        const current = Number(statsSnap.data().count || 0);
+        transaction.update(statsRef, { count: current + 1 });
+        transaction.set(visitorRef, { createdAt: serverTimestamp() });
+      }
+    });
+    onSnapshot(statsRef, snapshot => {
+      if (snapshot.exists()) {
+        const total = Number(snapshot.data().count || 0);
+        output.textContent = total.toLocaleString("en-IN");
+      }
+    }, error => {
+      console.warn("Visitor counter read failed:", error);
+      output.textContent = "Temporarily unavailable";
+    });
+  } catch (error) {
+    console.warn("Public visitor counter is not configured:", error);
+    output.textContent = "Coming online soon";
+  }
+})();
 
 const statusEl = document.getElementById("kbEmailStatus");
 const emailInput = document.getElementById("kbEmailAddress");
