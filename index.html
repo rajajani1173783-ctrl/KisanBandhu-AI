@@ -58,6 +58,31 @@ body:not(.kb-authenticated) #kbEmailPanel>*{width:100%;max-width:520px;margin-le
 body:not(.kb-authenticated) #kbEmailPanel h2{font-size:clamp(25px,5vw,32px)}
 body:not(.kb-authenticated) #kbEmailPanel p{font-size:16px;line-height:1.5}
 body.kb-authenticated #kbEmailPanel{display:none!important}
+
+/* IFFCO-inspired KisanBandhu chatbot */
+.kb-chat{padding:0!important;overflow:hidden;border-radius:22px!important;box-shadow:0 5px 22px #123d2d12}
+.kb-chat-head{display:flex;align-items:center;gap:12px;background:#20a447;color:#fff;padding:16px 18px}
+.kb-bot-avatar{width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;border:2px solid #dff5e5}
+.kb-chat-head h2{margin:0;font-size:21px;color:#fff}
+.kb-online{font-size:13px;color:#eaffef;display:flex;align-items:center;gap:7px;margin-top:3px}
+.kb-online span{width:9px;height:9px;background:#a8ffd0;border-radius:50%;display:inline-block}
+.kb-chat-menu{margin-left:auto;background:transparent;color:#fff;font-size:25px;padding:6px 10px}
+.kb-chat-body{padding:18px 16px 10px;background:#fff}
+.kb-chat-label{font-size:13px;color:#7a877e;margin:2px 0 8px}
+.kb-chat-welcome{background:#f0f1f0;border-radius:20px;padding:15px 17px;line-height:1.55;color:#25372d;font-size:15px;margin-bottom:18px}
+.kb-quick-title{font-size:13px;font-weight:700;color:#52675a;margin:4px 0 10px}
+.kb-quick-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.kb-chat .kb-chip{background:#fff;color:#176b4d;border:1px solid #cbd9ce;border-radius:22px;padding:9px 13px;font-weight:600;font-size:13px}
+.kb-chat .kb-chip:active{background:#e8f5eb}
+.kb-chat-answer{white-space:pre-wrap;line-height:1.6;font-size:14px;background:#edf7ef;padding:14px;border-radius:16px;margin:10px 0;min-height:38px;color:#183629}
+.kb-chat-disclaimer{margin:8px 2px 12px;line-height:1.45}
+.kb-chat-compose{display:flex;align-items:center;gap:9px;padding:10px 14px;border-top:1px solid #edf1ed;background:#fff}
+.kb-chat-compose textarea{margin:0;resize:vertical;border-radius:18px;background:#f8faf8;min-height:48px}
+.kb-chat .kb-send{width:48px;height:48px;flex:0 0 48px;border-radius:50%;padding:0;font-size:22px;background:#176b4d}
+.kb-chat-footer{text-align:center;color:#718075;font-size:12px;padding:5px 12px 12px;background:#fff}
+.kb-chat-tools{display:flex;justify-content:flex-end;gap:8px;padding:0 14px 14px;background:#fff}
+.kb-chat-tools button{font-size:12px;padding:8px 11px}
+@media(max-width:420px){.kb-chat-head{padding:14px}.kb-chat-body{padding:15px 12px}.kb-chat .kb-chip{font-size:12px;padding:8px 10px}}
 </style>
 </head>
 <body>
@@ -231,8 +256,30 @@ body.kb-authenticated #kbEmailPanel{display:none!important}
 <div id="photoReport" class="panel hidden" aria-live="polite"></div>
 <p class="small">For better assessment, include one whole-plant photo, one close-up of symptoms and the underside of affected leaves. Do not spray solely on the basis of an unverified photo.</p>
 </section>
-\n<section class="panel" id="assistant"><h2>💬 <span data-i18n="assistant">Ask KisanBandhu</span></h2><p class="muted" data-i18n="prompt">Write your farming question. Example: Why are apple leaves turning yellow?</p>
-<textarea id="question" rows="3" data-i18n-placeholder="placeholder" placeholder="Type your farming question..."></textarea><label for="aiEndpoint"><b>AI engine connection URL</b></label><input id="aiEndpoint" type="url" value="https://kisanbandhuai-nine.vercel.app/api/chat" placeholder="https://kisanbandhuai-nine.vercel.app/api/chat"><div class="actions"><button type="button" class="secondary" onclick="saveAIEndpoint()">Save AI connection</button></div><div class="actions"><button onclick="ask()" data-i18n="send">Get guidance</button><button type="button" class="secondary" onclick="forceOfflineAnswer()">Offline answer</button><button class="secondary" onclick="clearAnswer()" data-i18n="clear">Clear</button></div><div id="answer" aria-live="polite" data-i18n="answerDefault">Your farming guidance will appear here.</div><p class="small" data-i18n="disclaimer">Guidance is general and rule-based, not a diagnosis. Confirm pesticide and fertilizer use with your local agriculture/horticulture officer and product label.</p></section>
+\n<section class="panel kb-chat" id="assistant" aria-label="KisanBandhu AI Chatbot">
+ <div class="kb-chat-head"><div class="kb-bot-avatar">🌱</div><div><h2>KisanBandhu AI</h2><div class="kb-online"><span></span> Online farming assistant</div></div><button type="button" class="kb-chat-menu" onclick="clearAnswer()" aria-label="Clear chat">⋮</button></div>
+ <div class="kb-chat-body">
+  <div class="kb-chat-label">KisanBandhu AI Assistant</div>
+  <div class="kb-chat-welcome">👋 Hello! Welcome to KisanBandhu AI.<br>Ask me anything about fruits, vegetables, orchards, crops, fertilisers, pests, diseases, irrigation and farming schemes.</div>
+  <div class="kb-quick-title">Choose a topic to get started</div>
+  <div class="kb-quick-actions">
+   <button type="button" class="kb-chip" onclick="kbQuickAsk('Give me a complete apple cultivation guide for Kashmir.')">🍎 Apple farming</button>
+   <button type="button" class="kb-chip" onclick="kbQuickAsk('Give me a guide to vegetable cultivation in Kashmir.')">🥕 Vegetables</button>
+   <button type="button" class="kb-chip" onclick="kbQuickAsk('Explain fertiliser and nutrient management for fruit crops.')">🌿 Fertilisers</button>
+   <button type="button" class="kb-chip" onclick="kbQuickAsk('How can I identify and manage common crop diseases and pests?')">🐛 Pests & diseases</button>
+   <button type="button" class="kb-chip" onclick="kbQuickAsk('Explain irrigation and water management for orchards.')">💧 Irrigation</button>
+   <button type="button" class="kb-chip" onclick="kbQuickAsk('Tell me about agriculture and horticulture government schemes.')">🏛️ Govt schemes</button>
+   <button type="button" class="kb-chip" onclick="kbQuickAsk('Give me a high-density apple orchard establishment guide.')">🌳 High-density orchards</button>
+   <button type="button" class="kb-chip" onclick="kbQuickAsk('Give me a seasonal farming calendar for Kashmir.')">📅 Seasonal advice</button>
+  </div>
+  <div id="answer" class="kb-chat-answer" aria-live="polite" data-i18n="answerDefault">Your farming guidance will appear here.</div>
+  <p class="small kb-chat-disclaimer" data-i18n="disclaimer">Guidance is general and rule-based, not a diagnosis. Confirm pesticide and fertilizer use with your local agriculture/horticulture officer and product label.</p>
+ </div>
+ <div class="kb-chat-compose"><textarea id="question" rows="2" data-i18n-placeholder="placeholder" placeholder="Type your farming question..." aria-label="Type your farming question"></textarea><button type="button" class="kb-send" onclick="ask()" aria-label="Send question">➤</button></div>
+ <input id="aiEndpoint" type="hidden" value="https://kisanbandhuai-nine.vercel.app/api/chat">
+ <div class="kb-chat-footer">AI farming assistant · Powered by KisanBandhu</div>
+ <div class="kb-chat-tools"><button type="button" class="secondary" onclick="forceOfflineAnswer()">Offline answer</button><button type="button" class="secondary" onclick="clearAnswer()">Clear chat</button></div>
+</section>
 <section class="panel hidden" id="registration"><h2 data-i18n="regTitle">Farmer details</h2><form id="farmerForm"><label data-i18n="farmerName">Your name</label><input id="farmerName" required maxlength="80"><label data-i18n="village">Village / area</label><input id="village" maxlength="100"><label data-i18n="cropType">Main crop / orchard</label><input id="cropType" maxlength="100"><label data-i18n="area">Land area (kanal, optional)</label><input id="area" type="number" min="0" step="0.1"><div class="actions"><button type="submit" data-i18n="save">Save details</button><button type="button" class="secondary" onclick="hideRegistration()" data-i18n="close">Close</button></div></form><div id="saved" class="small" aria-live="polite"></div></section>
 <section class="panel" id="kbNewTools"><h2>🧰 Farmer Smart Tools</h2>
 <div class="panel"><h3>🎙️ Voice assistant</h3><button onclick="kbVoice()">Speak question</button> <button class="secondary" onclick="kbRead()">Read answer</button> <button class="secondary" onclick="speechSynthesis.cancel()">Stop</button><p id="kbVoiceStatus" class="small"></p></div>
@@ -925,6 +972,8 @@ function forceOfflineAnswer(){
  if(!q){out.textContent="Please type a farming question first.";return;}
  out.textContent=offlineAnswer(q);
 }
+
+function kbQuickAsk(question){const field=document.getElementById('question');field.value=question;ask();}
 async function ask(){
  const q=document.getElementById("question").value.trim();
  const out=document.getElementById("answer");
