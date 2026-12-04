@@ -192,7 +192,14 @@ module.exports = async function handler(req, res) {
       } else if (upstream.status >= 500) {
         message = "The free AI service is temporarily unavailable. Please try again shortly.";
       }
-      return send(res, 502, { error: message, providerStatus: upstream.status, providerCode: providerStatus || null });
+      const providerMessage = result && result.error && typeof result.error.message === "string"
+        ? result.error.message.slice(0, 500) : null;
+      return send(res, 502, {
+        error: message,
+        providerStatus: upstream.status,
+        providerCode: providerStatus || null,
+        providerMessage
+      });
     }
 
     const candidates = Array.isArray(result.candidates) ? result.candidates : [];
